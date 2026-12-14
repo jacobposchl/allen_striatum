@@ -1,0 +1,13 @@
+source: results/experiments/trial_reconstruction/fresh_reconstruction_finetuned_nuclr_cp_acb_50epochs
+output: ${source}/joint_neuron_latent_maps
+trials_per_neuron: 100
+decoder_batch_size: 4096
+joint_pca_dimensions: 32
+cpu_threads: 4
+device: cuda
+seed: 17
+umap:
+  neighbors: 30
+  min_dist: 0.15
+  metric: cosine
+  epochs: 300

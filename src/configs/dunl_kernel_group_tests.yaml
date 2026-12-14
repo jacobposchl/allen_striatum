@@ -1,0 +1,8 @@
+source: results/experiments/dunl_selected8
+distributions: results/experiments/dunl_selected8/group_distributions
+output: results/experiments/dunl_selected8/group_tests
+cache: results/cache/dunl_selected8/trial_kernel_usage.npz
+permutations: 9999
+rate_bins: 3
+trial_block_size: 20
+seed: 0

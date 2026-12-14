@@ -1,0 +1,30 @@
+source: results/experiments/shared_temporal_factors
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/dunl_interleaved_search
+cache: results/cache/dunl_interleaved_search
+reference_root: results/cache/dunl_reference
+reference_sha256: 3a47de519fc3f65d2805d74412039fb9197779cb4769f4446dbdfec863350aed
+split_seed: 2719
+trial_block_size: 20
+kernel_counts: [1, 2, 3, 4, 6, 8, 12, 16]
+kernel_duration_s: [1.05, 2.05]
+sparsity: [0.1, 0.4, 1.0]
+seeds: [0, 1, 2]
+screen_unrolling_steps: 100
+finalist_unrolling_steps: [300, 1000]
+seed_finalists: 4
+inference_finalists: 2
+epochs: 60
+extension_epochs: 60
+maximum_epochs: 240
+patience: 10
+minimum_improvement: 0.00001
+trials_per_unit_per_epoch: 24
+validation_trials_per_unit: 20
+batch_size: 512
+inference_step: 0.05
+learning_rate: 0.003
+kernel_smoothness: 0.01
+smoothing_sigma_s: [0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0]
+residual_smoothing_strengths: [0.25, 0.5, 0.75, 1.0]
+

@@ -1,0 +1,10 @@
+defaults:
+  - pretrain_new_sessions_pilot
+  - _self_
+
+sampling:
+  duration: 20.0
+model:
+  dropout: 0.5
+output_root: results/experiments/nuclr_new_sessions_20s_dropout50
+run_name: behavior_drift_sua_mua_10epochs

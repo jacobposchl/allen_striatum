@@ -1,0 +1,8 @@
+source: /home/jposchl/data/processed/allen_striatum/745502_2024-12-10_12-06-14_experiment1_recording1.h5
+output: results/experiments/tuning/dec10_10minute_firing_rates
+session_label: December 10
+bin_minutes: 10
+sorting: [sua, mua]
+row_zscore: true
+row_order: slope
+dpi: 180

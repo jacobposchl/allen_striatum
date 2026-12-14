@@ -1,0 +1,10 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_drift_ptp_default_qc_validation_100epochs
+output: ${source}/latent_maps/neuron_trial_averages/outcome_anatomy/dv_traversal
+step_um: 500
+bootstrap_samples: 2000
+seed: 42
+cpu_threads: 1
+plot_dpi: 180
+summary_windows:
+  early: [0.2, 0.8]
+  late: [1.0, 1.8]

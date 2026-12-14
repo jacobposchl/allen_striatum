@@ -1,0 +1,8 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/behavior_quality_recovery
+isi_threshold_s: 0.0015
+ratio_cutoff: 0.5
+presence_cutoff: 0.8
+amplitude_cutoff: 0.1
+unit_filters: {}
+comparison_qc_fields: [default_qc, default_qc_behavior]

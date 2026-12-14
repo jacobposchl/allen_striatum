@@ -1,0 +1,3 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/trial_lick_counts
+seed: 20261115

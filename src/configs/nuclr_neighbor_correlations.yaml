@@ -1,0 +1,9 @@
+analysis_folder: results/experiments/nuclr_new_sessions_cp_acb_20s_dropout50/2026-11-06/214648_562359/behavior_drift_sua_mua_10epochs/identity_analysis
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: ${analysis_folder}/neighbor_temporal_correlations
+bin_size_s: 1.0
+neighbors: [5, 10, 20, 40]
+rate_bins: 5
+domain: behavior
+buffer_s: 3.0
+seed: 0

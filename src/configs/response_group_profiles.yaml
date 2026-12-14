@@ -1,0 +1,7 @@
+source: results/reward_response_heterogeneity
+output: ${source}/group_profiles
+time_window_s: [-1.0, 2.0]
+bin_size_s: 0.05
+smoothing_sigma_s: 0.075
+baseline_before_cue_s: 1.0
+minimum_surprise_trials: 3

@@ -1,5 +1,7 @@
 # Active recordings: function, cell type, and anatomy
 
+The [October 26 research priorities](RESEARCH_PRIORITIES_2026-10-26.md) record the current findings to preserve and guide the next work: condition-specific lick timing and its changes, the shared embedding direction associated with MOp6b unit 598, and continued development of population and trial-level representations. Use those priorities when choosing the next analysis; the plan below preserves the earlier analysis history.
+
 ## What we want to understand
 
 We want to find scientifically interesting structure in the active dynamic-foraging recordings. The embeddings and their unsupervised clusters give us one way to organize the neurons. The GLMs describe their task-related responses. Recorded cell-type labels and anatomical positions let us interpret those responses biologically.

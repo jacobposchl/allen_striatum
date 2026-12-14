@@ -1,0 +1,50 @@
+recording: null
+recording_root: /home/jposchl/data/processed/allen_striatum
+cohort_reference_checkpoint: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/checkpoint.pt
+output: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_geometry_10epochs
+regions: [CP, ACB]
+sorting: [sua, mua]
+exclude_session_dates: ['2025-04-08']
+seed: 0
+epochs: 10
+batch_size: 8
+cpu_threads: 4
+device: cuda
+bin_size_s: 0.02
+model:
+  time_bins: 50
+  bins_per_latent: 5
+  dim: 128
+  heads: 4
+  dropout: 0.25
+  forecast_bins: 10
+  forecast_state_dim: 32
+sampling:
+  min_unit_fraction: 0.5
+split:
+  train_fraction: 0.6
+  probe_fraction: 0.2
+  gap_s: 10.0
+  blocks: 10
+optimizer:
+  learning_rate: 0.0003
+  weight_decay: 0.001
+  grad_clip: 1.0
+forecast_weight: 1.0
+loss:
+  temperature: 0.15
+  decoupled: true
+  full_denominator: true
+geometry:
+  weight: 0.1
+  margin: 0.1
+  min_harm_gap: 0.001
+  warmup_epochs: 1
+  chunk_size: 4
+evaluation:
+  choice_offsets_s: [-0.5, -0.25, 0.0, 0.25, 0.5, 1.0]
+  rate_window_s: 0.5
+  logistic_c: 1.0
+  bootstrap_repeats: 1000
+  bootstrap_block_trials: 10
+  forecast_prior_s: 0.2

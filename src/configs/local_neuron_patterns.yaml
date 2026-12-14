@@ -1,0 +1,11 @@
+source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10/neuron_geometry_recurrence
+output: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10/local_neuron_patterns
+neighborhood_trials: 6
+local_radius_s: 600
+cluster_counts: [2, 4, 8, 12, 16, 24]
+minimum_group_units: 5
+maximum_group_units: 80
+example_maximum_units: 40
+example_minimum_active_fraction: 0.5
+seed: 0
+cpu_threads: 4

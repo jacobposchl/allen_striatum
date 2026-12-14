@@ -1,0 +1,22 @@
+checkpoint: results/experiments/nuclr_bout_events/2026-10-28/033011_160954/onset_offset_inputs/ckpt/epoch_0010.pt
+output: results/experiments/nuclr_bout_events/2026-10-28/033011_160954/onset_offset_inputs/trial_embedding_views
+regions: [CP, ACB]
+before_s: 0.5
+after_s: 3.0
+device: cuda
+batch_size: 4
+cpu_threads: 4
+maximum_points: 40000
+neighbors: 15
+min_dist: 0.1
+umap_epochs: 300
+seed: 27
+sessions:
+  - name: dec10
+    label: December 10
+    recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+    peak_source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials
+  - name: mar31
+    label: March 31
+    recording: 754313/2025-03-31_14-54-44/experiment1_recording1
+    peak_source: results/experiments/neuron_tuning_profile/754313_2025-03-31/green_peak_timing

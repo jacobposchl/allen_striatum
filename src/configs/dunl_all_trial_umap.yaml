@@ -1,0 +1,12 @@
+source: results/experiments/dunl_shape_states
+cache: results/cache/dunl_shape_states
+output: results/experiments/dunl_shape_umap_all_trials
+neighbors: 30
+min_dist: 0.25
+epochs: 300
+seed: 42
+workers: 8
+figure:
+  width: 9.0
+  height: 7.2
+  dpi: 300

@@ -1,0 +1,9 @@
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials/transition_sequences/phase_boundary_audit
+bin_size_s: 0.02
+smooth_sigma_s: 0.1
+response_start_s: -0.5
+response_stop_s: 3.0
+peak_start_s: -0.5
+peak_stop_s: 0.5
+thresholds_s: [0.05, 0.075, 0.1, 0.125, 0.15, 0.175, 0.2, 0.225, 0.25]

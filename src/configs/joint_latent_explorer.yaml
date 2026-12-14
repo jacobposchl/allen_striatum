@@ -1,0 +1,3 @@
+source: results/experiments/trial_reconstruction/activity_only_trial_global_neighbors_cp_acb_50epochs
+output: results/experiments/trial_reconstruction/activity_only_trial_global_neighbors_cp_acb_50epochs/joint_latent_explorer
+max_neighbors: 200

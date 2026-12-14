@@ -1,0 +1,12 @@
+source: results/experiments/dunl_responses_masked
+output: results/experiments/dunl_shape_states
+cache: results/cache/dunl_shape_states
+seed: 31
+batch_size: 1024
+shape_counts: [2, 3, 4, 5, 6, 8, 10, 12]
+fit_trials_per_unit: 32
+validation_trials_per_unit: 4
+noise_repeats: 32
+order_shuffles: 500
+neuron_group_counts: [2, 3, 4, 5, 6, 8]
+gaussian_repeats: 100

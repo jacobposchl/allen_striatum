@@ -1,0 +1,18 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/cell_type_firing_distributions
+regions: [CP, ACB]
+labels: [D1, D2, Unlabeled]
+# Inherit the universal quality defaults unless explicitly overridden.
+unit_filters: {}
+ccf_ml_midline_um: 5700.0
+action_window_s: [-0.55, -0.05]
+outcome_window_s: [0.05, 1.05]
+trial_start_column: goCue_start_time
+trial_stop_column: stop_time
+isi:
+  # Average normalized ISI distributions across neurons within each group.
+  weighting: equal_neuron
+  domain: behavior
+  log10_bandwidth: 0.08
+  log10_bin_width: 0.01
+  cv2: mean(2*abs(ISI_next-ISI)/(ISI_next+ISI))

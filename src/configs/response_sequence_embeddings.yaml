@@ -1,0 +1,7 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/local_response_validation
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/local_response_validation/sequence_embeddings
+seed: 2042
+cpu_threads: 4
+umap_neighbors: 20
+umap_min_dist: 0.1
+dpi: 180

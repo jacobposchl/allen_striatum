@@ -1,0 +1,9 @@
+source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10/neuron_geometry_recurrence
+timing_source: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_timing_clusters_5min
+cohort_source: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_timing_clusters_5min/learned_embedding_umap
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_timing_clusters_5min/lag_curve_readout
+minimum_active_trials: 3
+ridge_alpha: 10.0
+folds: 5
+support_padding_s: 1.1
+cpu_threads: 4

@@ -1,0 +1,9 @@
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials/pooled_trials/neuron_timing_features
+minimum_coverage_per_event: 0.5
+umap_neighbors: 15
+umap_min_dist: 0.15
+projection_dimensions: 8
+mean_color_limit_s: 0.3
+seed: 281028
+dpi: 180

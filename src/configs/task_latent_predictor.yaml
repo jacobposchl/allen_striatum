@@ -1,0 +1,7 @@
+source: results/experiments/trial_reconstruction/activity_only_trial_global_neighbors_cp_acb_50epochs
+output: ${source}/latent_residualization/task_latent_predictor
+seed: 42
+cpu_threads: 4
+trials_per_block: 20
+shared_penalties: [1, 10, 100, 1000]
+neuron_penalties: [10, 100, 1000, 10000]

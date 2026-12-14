@@ -30,11 +30,22 @@ def selection_options(config):
     tip = options["tip_sites"]
     if tip is not None and (int(tip) != tip or tip < 1):
         raise ValueError("data.tip_sites must be a positive integer or null")
+    if config.get("bout_gap_s") is not None:
+        gap = float(config["bout_gap_s"])
+        if not np.isfinite(gap) or gap <= 0:
+            raise ValueError("data.bout_gap_s must be finite and positive")
+        options["bout_gap_s"] = gap
+    if config.get("require_drift_ptp", False):
+        options["require_drift_ptp"] = True
     return options
 
 
 def select_units(units, options):
     keep = pd.Series(True, index=units.index)
+    if options.get("require_drift_ptp", False):
+        if "drift_ptp" not in units:
+            raise ValueError("Requested drift_ptp values are unavailable")
+        keep &= units.drift_ptp.notna()
     for option, field in (("sorting", "decoder_label"), ("labels", "predicted_cell_type")):
         if options.get(option) is not None:
             if field not in units:
@@ -73,6 +84,12 @@ class RecordingView:
         try:
             self.units = select_units(self.recording.units, options)
             source_intervals = self.recording.intervals(options["domain"], options["buffer_s"])
+            self.bout_events = None
+            if options.get("bout_gap_s") is not None:
+                from src.data.bout_events import LickBoutEvents
+                from src.data.intervals import intersect
+                self.bout_events = LickBoutEvents(self.recording, options["bout_gap_s"])
+                source_intervals = intersect(source_intervals, self.bout_events.eligible_intervals)
             if not len(source_intervals):
                 raise ValueError("No eligible recording intervals")
             self.source_intervals = source_intervals
@@ -127,6 +144,11 @@ class RecordingView:
 
     def close(self):
         self.recording.close()
+
+    def make_bout_view(self, start, duration, bin_size):
+        if self.bout_events is None:
+            raise ValueError("Enable data.bout_gap_s to supply lick-bout inputs")
+        return self.bout_events.window(start + self.origin_s, duration, bin_size)
 
 
 class BrainsetsDataset:

@@ -1,0 +1,8 @@
+run_dir: results/experiments/nuclr_new_sessions_cp_acb_20s_dropout50/2026-11-06/214648_562359/behavior_drift_sua_mua_10epochs
+response_source: results/reward_response_heterogeneity
+output: results/nuclr_rpe_response_decoder
+epochs: [10, 50]
+windows: [0_1s, 1_2s]
+alphas: [0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]
+minimum_trials_per_sign: 10
+cpu_threads: 1

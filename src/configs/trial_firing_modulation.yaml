@@ -1,0 +1,12 @@
+source: results/experiments/choice_bout_duration
+output: results/experiments/choice_bout_duration/trial_firing_modulation
+regions: [CP, ACB]
+sorting: [sua, mua]
+require_default_qc: true
+trial_start: goCue_start_time
+trial_end: stop_time
+window_s: [-0.5, 3.0]
+bin_size_s: 0.1
+minimum_panel_trials: 5
+zscore_limit: 2.5
+histogram_bin_width: 0.1

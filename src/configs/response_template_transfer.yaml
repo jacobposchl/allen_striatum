@@ -1,0 +1,19 @@
+reference: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+data_run: results/experiments/trial_reconstruction/pooled_static_five_sessions_10epochs
+target_session: '2025-04-09'
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/template_transfer_apr09
+seed: 2042
+cpu_threads: 4
+mask_repeats: 10
+hidden_fraction: 0.35
+mask_block_bins: 2
+temporal_nulls: 20
+distance_quantile: 0.90
+ambiguity_margin: 0.10
+bootstrap_repeats: 1000
+split:
+  fraction: 0.20
+  time_segments: 10
+  candidates: 2000
+  seed: 2042
+dpi: 170

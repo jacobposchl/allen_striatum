@@ -1,0 +1,7 @@
+embedding_config: src/configs/lick_cluster_embedding_umap.yaml
+correlations: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_onset_timing_clusters_5min/psth_minus1_to_plus3s/psth_reference_598_row_order.csv
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_timing_clusters_5min/learned_embedding_umap/trial_level/embedding_clusters/reference_598_directions_1to3s
+components: [1, 2, 4, 8, 16, 32, 64, 128]
+folds: 5
+seed: 27
+cpu_threads: 4

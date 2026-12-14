@@ -1,0 +1,13 @@
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials/pooled_trials/choice_reward_history
+history_trials: 5
+minimum_trials: 160
+minimum_condition_trials: 20
+outer_folds: 5
+inner_folds: 3
+purge_trials: 5
+ridge_alphas: [0.001, 0.01, 0.1, 1.0, 10.0]
+hac_lag_trials: 10
+bootstrap_block_trials: 20
+bootstrap_repeats: 2000
+seed: 281031

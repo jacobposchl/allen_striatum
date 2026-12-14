@@ -1,0 +1,25 @@
+run_dir: results/experiments/nuclr_new_sessions_cp_acb_20s_dropout50/2026-11-06/214648_562359/behavior_drift_sua_mua_10epochs
+output: ${run_dir}/cluster_rpe_epoch10
+data_root: /home/jposchl/data/processed/allen_striatum
+clusters: 4
+cluster_sensitivity: [2, 3, 4, 5, 6, 7, 8]
+response_windows: [[0.0, 1.0], [1.0, 2.0]]
+baseline_before_cue_s: 1.0
+neural_folds: 5
+fold_gap_trials: 5
+ridge_sensitivity_penalty: 10.0
+minimum_trials_per_outcome: 15
+permutations: 999
+seed: 0
+cpu_threads: 4
+behavior_model:
+  initial_value: 0.0
+  n_starts: 16
+  max_iterations: 1000
+  validation_fraction: 0.2
+  bounds:
+    alpha_reward: [0.0001, 0.9999]
+    alpha_omission: [0.0001, 0.9999]
+    unchosen_retention: [0.0001, 0.9999]
+    inverse_temperature: [0.001, 100.0]
+    right_bias: [-10.0, 10.0]

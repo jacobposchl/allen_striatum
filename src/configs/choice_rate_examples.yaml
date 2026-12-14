@@ -1,0 +1,85 @@
+source_results: results/experiments/choice_rate_ols
+output: results/experiments/choice_rate_ols/representative_neurons
+alignment: choice_lick
+window_s: [-2.0, 3.0]
+bin_seconds: 0.05
+recording_trace:
+  domain: behavior
+  bin_seconds: 0.05
+  smoothing_seconds: 60
+  log_rate_floor_hz: 0.01
+behavior_traces:
+  lick_window_seconds: 10
+  reward_window_trials: 3
+curve_bootstrap_samples: 1000
+seed: 20261118
+dpi: 180
+unit_filters: {}
+# These thresholds screen illustrations only; they do not filter population analyses.
+selection:
+  min_condition_trials: 20
+  min_fold_condition_trials: 5
+  min_abs_t: 3.0
+  max_relative_time_change: 0.25
+  core_min_abs_beta_hz: 2.0
+  modest_abs_beta_hz: [0.5, 2.0]
+  time_sensitive_min_relative_change: 0.5
+  max_core_per_recording: 3
+# Chosen from the saved summary statistics before examining response traces.
+examples:
+  - code: C1
+    term: side
+    category: core
+    direction: 1
+    display_name: Positive choice
+    global_unit_id: 753618/2025-02-27_13-32-05/experiment1_recording1/436
+    selection_reason: Large positive choice effect with weak interaction; adds a recording beyond March 31.
+  - code: C2
+    term: side
+    category: core
+    direction: -1
+    display_name: Negative choice
+    global_unit_id: 745502/2024-12-10_12-06-14/experiment1_recording1/344
+    selection_reason: Large reliable negative choice effect from another mouse; also shows mixed choice and interaction effects.
+  - code: O1
+    term: outcome
+    category: core
+    direction: 1
+    display_name: Positive outcome
+    global_unit_id: 754313/2025-03-31_14-54-44/experiment1_recording1/443
+    selection_reason: Large positive outcome effect with high precision, weak interaction, and a narrow fold range.
+  - code: O2
+    term: outcome
+    category: core
+    direction: -1
+    display_name: Negative outcome
+    global_unit_id: 753618/2025-02-27_13-32-05/experiment1_recording1/149
+    selection_reason: Large negative outcome effect in ACB with weak choice and interaction effects.
+  - code: I1
+    term: interaction
+    category: core
+    direction: 1
+    display_name: Positive interaction
+    global_unit_id: 754313/2025-03-31_14-54-44/experiment1_recording1/297
+    selection_reason: Largest eligible positive interaction; stable across folds and time adjustment.
+  - code: I2
+    term: interaction
+    category: core
+    direction: -1
+    display_name: Negative interaction
+    global_unit_id: 754313/2025-03-31_14-54-44/experiment1_recording1/137
+    selection_reason: Largest eligible negative interaction, strong held-out prediction, and an optotagged D2 example.
+  - code: M1
+    term: outcome
+    category: modest
+    direction: 1
+    display_name: Modest reliable outcome
+    global_unit_id: 745505/2024-12-13_16-02-08/experiment1_recording/66
+    selection_reason: Small but precise outcome effect in tagged ACB D1; adds a fourth mouse and recording.
+  - code: T1
+    term: side
+    category: time_sensitive
+    direction: -1
+    display_name: Time-sensitive choice
+    global_unit_id: 745502/2024-12-10_12-06-14/experiment1_recording1/296
+    selection_reason: Tagged D1 example with a sizable full-data choice t-statistic, sign changes across folds and after time adjustment, and poor held-out prediction.

@@ -1,5 +1,4 @@
-"""Recording discovery, source identity, and lossless NWB array storage."""
-import base64
+"""Recording discovery, source identity, and compressed scientific arrays."""
 import hashlib
 import json
 import math
@@ -21,7 +20,7 @@ def discover(root):
             continue
         animal, session = match.groups()
         for path in sorted([*asset.glob("*.nwb"), *(asset / "nwb").glob("*.nwb")]):
-            rec = re.search(r"experiment(\d+)_recording(\d+)", path.name)
+            rec = re.search(r"experiment(\d+)_recording(\d*)\.nwb$", path.name)
             if not rec or not path.is_dir():
                 continue
             recording = f"experiment{rec[1]}_recording{rec[2]}"
@@ -111,23 +110,6 @@ def normalized(value):
     return value
 
 
-def pack_object(value):
-    if isinstance(value, bytes):
-        return {"type": "bytes", "value": base64.b64encode(value).decode("ascii")}
-    if isinstance(value, np.ndarray):
-        return {"type": "ndarray", "dtype": value.dtype.str, "shape": value.shape,
-                "value": [pack_object(v) for v in value.flat]}
-    if isinstance(value, np.generic):
-        value = value.item()
-    if isinstance(value, dict):
-        return {"type": "dict", "value": [[pack_object(k), pack_object(v)] for k, v in value.items()]}
-    if isinstance(value, (list, tuple)):
-        return {"type": type(value).__name__, "value": [pack_object(v) for v in value]}
-    if value is None or isinstance(value, (str, bool, int, float)):
-        return {"type": "scalar", "value": value}
-    raise TypeError(f"Unsupported source object: {type(value)}")
-
-
 def hash_update(digest, value):
     value = normalized(value)
     if value.dtype.kind == "O":
@@ -139,51 +121,41 @@ def hash_update(digest, value):
         digest.update(np.ascontiguousarray(value).tobytes())
 
 
-def copy_tree(source, destination):
-    """Return array checksums, also validating every just-written block."""
-    checks = []
-    destination.attrs["source_attrs_json"] = json.dumps(dict(source.attrs), sort_keys=True)
-    for name, obj in source.items():
-        if not hasattr(obj, "shape"):
-            child = data_group(destination, name)
-            checks.extend({**c, "path": name + "/" + c["path"]} for c in copy_tree(obj, child))
-            continue
-        group = destination.create_group(name)
-        codecs = [codec.get_config().get("id") for codec in (getattr(obj, "filters", None) or [])]
-        encoding = "object_json" if obj.dtype.kind == "O" and "vlen-utf8" not in codecs else "native"
-        group.attrs.update(object="ArrayDict", source_shape_json=json.dumps(obj.shape),
-                           source_dtype=obj.dtype.str,
-                           encoding=encoding,
-                           source_attrs_json=json.dumps(dict(obj.attrs), sort_keys=True))
-        # temporaldata 0.1.6 decodes Unicode as ASCII. Keep archive strings as
-        # HDF5 UTF-8 bytes there; SourceArray restores actual Unicode/objects.
-        group.attrs["_unicode_keys"] = np.asarray([], dtype="S")
-        shape = obj.shape if obj.ndim else (1,)
-        dtype = h5py.string_dtype("utf-8") if obj.dtype.kind in "OU" else obj.dtype
-        chunks = tuple(max(1, min(c, max(1, n))) for c, n in zip(obj.chunks, shape)) if obj.ndim else None
-        # HDF5 cannot use a positive chunk dimension for a fixed empty axis.
-        chunks = chunks if all(shape) else None
-        target = group.create_dataset("values", shape=shape, dtype=dtype, chunks=chunks)
-        source_hash, output_hash = hashlib.sha256(), hashlib.sha256()
-        for selection in blocks(obj):
-            original = np.asarray(obj[selection])
-            if encoding == "object_json":
-                values = np.asarray([json.dumps(pack_object(v), ensure_ascii=True) for v in original.flat],
-                                    dtype=object).reshape(original.shape)
-            else:
-                values = normalized(original)
-            target_selection = selection if obj.ndim else 0
-            target[target_selection] = values
-            reread = target.asstr()[target_selection] if obj.dtype.kind in "OU" else target[target_selection]
-            hash_update(source_hash, values)
-            hash_update(output_hash, reread)
-            equal = (np.array_equal(values, reread, equal_nan=True) if values.dtype.kind in "fc"
-                     else np.array_equal(values, reread))
-            if not equal:
-                raise ValueError(f"Source/output mismatch for {target.name}, {selection}")
-        if source_hash.digest() != output_hash.digest():
-            raise ValueError(f"Checksum mismatch: {target.name}")
-        group.attrs["sha256"] = source_hash.hexdigest()
-        checks.append(dict(path=name, shape=list(obj.shape), dtype=obj.dtype.str,
-                           sha256=source_hash.hexdigest()))
-    return checks
+def copy_array(source, target, name=None, timestamp_cache=None):
+    """Copy scientific numeric/text arrays with lossless compression and checksums."""
+    name = name or source.name.rsplit("/", 1)[-1]
+    codecs = [c.get_config().get("id") for c in (getattr(source, "filters", None) or [])]
+    if source.dtype.kind == "O" and "vlen-utf8" not in codecs:
+        raise ValueError(f"NWB references require an explicit mapping: {source.name}")
+    dtype = h5py.string_dtype("utf-8") if source.dtype.kind in "OU" else source.dtype
+    if timestamp_cache is not None:
+        values = normalized(source[:])
+        key = (hashlib.sha256(values.tobytes()).hexdigest(), values.dtype.str, values.shape)
+        if key in timestamp_cache:
+            target[name] = target.file[timestamp_cache[key]]
+            return target[name]
+    options = {}
+    if source.ndim and all(source.shape):
+        chunks = [max(1, min(c, n)) for c, n in zip(source.chunks or source.shape, source.shape)]
+        while math.prod(chunks) * max(source.dtype.itemsize, 8) > 1024**2:
+            axis = int(np.argmax(chunks))
+            chunks[axis] = max(1, chunks[axis] // 2)
+        options = dict(chunks=tuple(chunks), compression="lzf", shuffle=source.dtype.kind not in "OU")
+    result = target.create_dataset(name, shape=source.shape, dtype=dtype, **options)
+    digest = hashlib.sha256()
+    for selection in blocks(source):
+        values = normalized(source[selection])
+        result[selection] = values
+        reread = result.asstr()[selection] if source.dtype.kind in "OU" else result[selection]
+        equal = (np.array_equal(values, reread, equal_nan=True) if values.dtype.kind in "fc"
+                 else np.array_equal(values, reread))
+        if not equal:
+            raise ValueError(f"Source/output mismatch: {result.name}")
+        hash_update(digest, values)
+    result.attrs.update(source_path=source.name.lstrip("/"), source_sha256=digest.hexdigest())
+    for field, value in source.attrs.items():
+        if field not in {"object_id", "namespace", "neurodata_type", "zarr_dtype"} and isinstance(value, (str, int, float, bool)):
+            result.attrs[field] = value
+    if timestamp_cache is not None:
+        timestamp_cache[key] = result.name
+    return result

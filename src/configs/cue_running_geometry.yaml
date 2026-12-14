@@ -1,0 +1,7 @@
+source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10
+continuous_source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/dynamic_umap/dec10
+output: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10/running_geometry
+minimum_coverage: 0.95
+color_linear_threshold_cm_s: 0.1
+time_spline_knots: 6
+seed: 0

@@ -1,0 +1,13 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/outcome_contrast_umap
+device: cuda
+cpu_threads: 4
+seed: 42
+standardize: true
+separate_regions: [CP, ACB]
+umap:
+  expanded_dimensions: 6
+  neighbors: 15
+  min_dist: 0.15
+  metric: euclidean
+dpi: 180

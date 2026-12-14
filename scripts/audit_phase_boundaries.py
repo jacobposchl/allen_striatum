@@ -1,0 +1,13 @@
+"""Audit timing-phase boundaries using finer spike bins and clustering sensitivity."""
+import argparse
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.experiments.tuning.phase_boundary_audit import run
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--config', default='src/configs/phase_boundary_audit.yaml')
+    args = parser.parse_args()
+    run(args.config)

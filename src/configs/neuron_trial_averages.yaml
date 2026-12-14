@@ -1,0 +1,13 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_drift_ptp_default_qc_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_drift_ptp_default_qc_validation_100epochs/latent_maps/neuron_trial_averages
+seed: 42
+cpu_threads: 4
+device: cuda
+joint_pca_dimensions: 32
+umap:
+  neighbors: 30
+  min_dist: 0.15
+  epochs: 250
+  transform_batch_size: 12000
+plot:
+  dpi: 160

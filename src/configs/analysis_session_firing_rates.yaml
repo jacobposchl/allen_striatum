@@ -1,0 +1,7 @@
+root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/tuning/analysis_sessions_5minute_firing_rates
+sessions: ['2024-12-10', '2024-12-18', '2025-03-31', '2025-04-02', '2025-04-09']
+bin_minutes: 5
+sorting: [sua, mua]
+zscore_limit: 5
+dpi: 180

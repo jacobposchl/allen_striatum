@@ -1,0 +1,23 @@
+source: results/experiments/tagged_firing_rates
+output: results/experiments/tagged_rate_periodicity
+unit_filters: {}
+bin_seconds: 30
+minimum_period_minutes: 3
+minimum_cycles: 4
+detrend_degree: 2
+transform: log1p_rate_hz
+frequency_oversampling: 4
+surrogates: 9999
+surrogate_batch: 500
+seed: 20261119
+fdr: 0.05
+period_agreement_ratio: 1.25
+example_count: 6
+sensitivity:
+  bin_seconds: 15
+  minimum_period_minutes: 2
+figure:
+  dpi: 180
+cell_type_colors:
+  D1: '#d17b31'
+  D2: '#347eb8'

@@ -1,0 +1,9 @@
+defaults:
+  - pretrain_new_sessions_20s_dropout50
+  - _self_
+
+data:
+  regions: [CP, ACB]
+  include_unknown_regions: false
+
+output_root: results/experiments/nuclr_new_sessions_cp_acb_20s_dropout50

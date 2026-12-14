@@ -1,0 +1,20 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+cohort: results/cache/dunl_shape_states/units.csv
+cohort_config: results/experiments/dunl_shape_states/config.yaml
+output: results/experiments/shape_next_choice
+seed: 107
+window_s: [-0.5, 5.0]
+bin_size_s: 0.05
+next_cue_guard_s: 0.1
+history_lags: 5
+temporal_coefficients: 20
+shape_dimensions: [5, 10, 20]
+regularization_c: [0.001, 0.01, 0.1, 1.0, 10.0]
+cv_block_trials: 25
+outer_folds: 5
+inner_folds: 3
+cv_repeats: 3
+minimum_trials: 100
+minimum_class_trials: 15
+bootstrap_repeats: 5000
+random_policy_repeats: 2000

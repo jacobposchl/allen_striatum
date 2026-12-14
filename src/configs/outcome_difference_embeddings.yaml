@@ -1,0 +1,11 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_drift_ptp_default_qc_validation_100epochs/latent_maps/neuron_trial_averages
+output: results/experiments/trial_reconstruction/dec10_learned_static_drift_ptp_default_qc_validation_100epochs/latent_maps/neuron_trial_averages/reward_minus_omission
+seed: 42
+cpu_threads: 4
+pca_components: 10
+umap:
+  neighbors: 30
+  min_dist: 0.15
+  epochs: 250
+plot:
+  dpi: 180

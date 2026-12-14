@@ -1,0 +1,10 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/contamination_domain_comparison
+regions: [CP, ACB]
+tagged_labels: [D1, D2]
+isi_threshold_seconds: 0.0015
+ratio_cutoff: 0.5
+unit_filters:
+  sorting: [sua, mua]
+  require_default_qc: false
+  require_drift_ptp: false

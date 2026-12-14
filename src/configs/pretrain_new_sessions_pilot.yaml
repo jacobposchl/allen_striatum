@@ -1,0 +1,29 @@
+defaults:
+  - pretrain_3p5s_pilot
+  - _self_
+
+data:
+  root: /home/jposchl/data/processed/allen_striatum
+  domain: behavior
+  buffer_s: 3.0
+  require_drift_ptp: true
+  qc: none
+  sorting: [sua, mua]
+  exclude_noise: true
+  tip_sites: null
+  regions: null
+
+epochs: 10
+seed: 0
+max_open_sessions: 11
+output_root: results/experiments/nuclr_new_sessions_pilot
+run_name: behavior_drift_sua_mua_10epochs
+export:
+  enabled: false
+
+identity_analysis:
+  windows_per_session: 128
+  batch_size: 4
+  neighbors: 15
+  min_dist: 0.1
+  seed: 0

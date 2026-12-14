@@ -1,0 +1,204 @@
+<section id="dunl-shape-explorer">
+  <div class="dse-heading">
+    <h2>Response shape space</h2>
+    <span class="text-small text-muted">17,119 neuron-trials · 856 neurons</span>
+  </div>
+  <div class="dse-panels">
+    <div class="dse-map-panel">
+      <canvas class="dse-map cursor-interaction" role="img" aria-label="Response-shape UMAP. Hover or tap a location to inspect its neighborhood. The A through H buttons provide keyboard-accessible examples."></canvas>
+      <div class="dse-color-key text-small"><span>Later response</span><span class="dse-gradient"></span><span>Earlier response</span></div>
+    </div>
+    <div class="dse-response-panel">
+      <div class="dse-readout"><span>Local response shape</span><span class="text-small text-muted dse-count"></span></div>
+      <canvas class="dse-response" role="img" aria-label="Mean normalized response of 100 nearby neuron-trials, with the 10th to 90th percentile range."></canvas>
+      <div class="dse-key text-small"><span class="dse-line-key"></span><span>Mean</span><span class="dse-band-key"></span><span>10–90% of trials</span></div>
+    </div>
+  </div>
+  <div class="viz-row dse-examples" role="group" aria-label="Example map neighborhoods">
+    <span class="text-small">Examples</span>
+    <button class="btn" type="button" data-location="0" aria-pressed="true">A</button>
+    <button class="btn" type="button" data-location="1" aria-pressed="false">B</button>
+    <button class="btn" type="button" data-location="2" aria-pressed="false">C</button>
+    <button class="btn" type="button" data-location="3" aria-pressed="false">D</button>
+    <button class="btn" type="button" data-location="4" aria-pressed="false">E</button>
+    <button class="btn" type="button" data-location="5" aria-pressed="false">F</button>
+    <button class="btn" type="button" data-location="6" aria-pressed="false">G</button>
+    <button class="btn" type="button" data-location="7" aria-pressed="false">H</button>
+  </div>
+  <span class="sr-only dse-announcement" aria-live="polite"></span>
+  <span class="dse-color-probe" aria-hidden="true"></span>
+  <script type="application/json" class="dse-data">__SHAPE_DATA__</script>
+</section>
+<style>
+#dunl-shape-explorer {color:var(--foreground)}
+#dunl-shape-explorer .dse-heading {display:flex;flex-direction:column;gap:calc(var(--font-size-base)*.25);margin-bottom:calc(var(--font-size-base)*.75);padding-right:90px}
+#dunl-shape-explorer .dse-panels {display:grid;grid-template-columns:1.2fr 1fr;gap:calc(var(--font-size-base)*1.4)}
+#dunl-shape-explorer .dse-map-panel,#dunl-shape-explorer .dse-response-panel {min-width:0}
+#dunl-shape-explorer canvas {display:block;width:100%}
+#dunl-shape-explorer .dse-map {height:390px;touch-action:pan-y}
+#dunl-shape-explorer .dse-response {height:365px}
+#dunl-shape-explorer .dse-readout {display:flex;flex-wrap:wrap;justify-content:space-between;gap:calc(var(--font-size-base)*.5);min-height:25px}
+#dunl-shape-explorer .dse-color-key,#dunl-shape-explorer .dse-key {display:flex;align-items:center;justify-content:center;gap:calc(var(--font-size-base)*.5);flex-wrap:wrap}
+#dunl-shape-explorer .dse-gradient {width:90px;height:7px;background:linear-gradient(to right,var(--viz-series-2),var(--muted),var(--viz-series-1))}
+#dunl-shape-explorer .dse-line-key {width:18px;height:2px;background:var(--viz-series-1)}
+#dunl-shape-explorer .dse-band-key {width:18px;height:10px;background:var(--viz-series-1);opacity:.18;margin-left:calc(var(--font-size-base)*.6)}
+#dunl-shape-explorer .dse-examples {margin-top:calc(var(--font-size-base)*1)}
+#dunl-shape-explorer .dse-color-probe {display:none}
+@media(max-width:620px) {
+  #dunl-shape-explorer .dse-panels {grid-template-columns:1fr;gap:calc(var(--font-size-base)*1.2)}
+  #dunl-shape-explorer .dse-map {height:330px}
+  #dunl-shape-explorer .dse-response {height:260px}
+}
+</style>
+<script>
+(() => {
+  const root = document.getElementById('dunl-shape-explorer');
+  const data = JSON.parse(root.querySelector('.dse-data').textContent);
+  const map = root.querySelector('.dse-map');
+  const response = root.querySelector('.dse-response');
+  const readout = root.querySelector('.dse-count');
+  const probe = root.querySelector('.dse-color-probe');
+  const buttons = Array.from(root.querySelectorAll('[data-location]'));
+  const backing = document.createElement('canvas');
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width=1;colorCanvas.height=1;
+  let selected = 0, transform, palette, mapWidth, mapHeight, curveWidth, curveHeight;
+  let displayed = null, animation = 0;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function color(token) {
+    const ctx=colorCanvas.getContext('2d');
+    ctx.clearRect(0,0,1,1);
+    probe.style.color='var(--background)';ctx.fillStyle=getComputedStyle(probe).color;ctx.fillRect(0,0,1,1);
+    probe.style.color=`var(${token})`;ctx.fillStyle=getComputedStyle(probe).color;ctx.fillRect(0,0,1,1);
+    const rgba=ctx.getImageData(0,0,1,1).data;
+    return `rgb(${rgba[0]},${rgba[1]},${rgba[2]})`;
+  }
+  function mix(first, second, t) {
+    const a = first.match(/[\d.]+/g).slice(0,3).map(Number);
+    const b = second.match(/[\d.]+/g).slice(0,3).map(Number);
+    return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`;
+  }
+  function prepare(canvas) {
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width*ratio); canvas.height = Math.round(height*ratio);
+    const ctx = canvas.getContext('2d'); ctx.setTransform(ratio,0,0,ratio,0,0);
+    return [ctx,width,height];
+  }
+  function font(ctx, size=12) {
+    ctx.font = `${size}px ${getComputedStyle(root).fontFamily}`;
+    ctx.fillStyle=palette.text;
+  }
+  function position(x,y) {
+    return [transform.left+(x-transform.x0)*transform.scale,
+      transform.top+(transform.y1-y)*transform.scale];
+  }
+  function mapBase() {
+    const ctx = backing.getContext('2d');
+    // The detached backing canvas uses the visible map's physical dimensions.
+    backing.width=map.width; backing.height=map.height;
+    const ratio=map.width/mapWidth; ctx.setTransform(ratio,0,0,ratio,0,0);
+    const low=data.bounds[0], high=data.bounds[1];
+    const scale=Math.min((mapWidth-42)/(high[0]-low[0]),(mapHeight-42)/(high[1]-low[1]));
+    transform={scale,x0:low[0],y1:high[1],left:27+(mapWidth-42-(high[0]-low[0])*scale)/2,
+      top:12+(mapHeight-42-(high[1]-low[1])*scale)/2};
+    const colors=Array.from({length:33},(_,i)=> i<16?mix(palette.late,palette.mid,i/16):mix(palette.mid,palette.early,(i-16)/16));
+    ctx.globalAlpha=.67;
+    for(const p of data.points) {
+      const [x,y]=position(p[0]/1000,p[1]/1000);
+      ctx.fillStyle=colors[p[2]]; ctx.beginPath();ctx.arc(x,y,1.25,0,Math.PI*2);ctx.fill();
+    }
+    ctx.globalAlpha=1; font(ctx);
+    ctx.textAlign='center';ctx.fillText('UMAP 1',mapWidth/2,mapHeight-3);
+    ctx.save();ctx.translate(11,mapHeight/2);ctx.rotate(-Math.PI/2);ctx.fillText('UMAP 2',0,0);ctx.restore();
+    data.locations.slice(0,8).forEach((location,i)=>{
+      const [x,y]=position(...location.xy);
+      ctx.fillStyle=palette.surface;ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle=palette.secondary;ctx.lineWidth=.8;ctx.stroke();
+      ctx.fillStyle=palette.text;ctx.textBaseline='middle';ctx.fillText(String.fromCharCode(65+i),x,y+.5);
+    });
+    ctx.textBaseline='alphabetic';
+  }
+  function drawMap() {
+    const ctx=map.getContext('2d');
+    const ratio=map.width/mapWidth;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,map.width,map.height);
+    ctx.drawImage(backing,0,0);ctx.setTransform(ratio,0,0,ratio,0,0);
+    const location=data.locations[selected], [x,y]=position(...location.xy);
+    ctx.strokeStyle=palette.text;ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.arc(x,y,Math.max(5,location.radius*transform.scale),0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle=palette.text;ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();
+  }
+  function curveValues(index) {
+    const loc=data.locations[index];
+    return ['mean','low','high'].map(name=>loc[name].map(v=>v/1000));
+  }
+  function drawCurve(values) {
+    displayed=values;
+    const ctx=response.getContext('2d'), w=curveWidth,h=curveHeight;
+    ctx.clearRect(0,0,w,h);
+    const left=43,right=w-12,top=20,bottom=h-37;
+    const [ymin,ymax]=data.y_domain;
+    const x=t=>left+(t+.5)/5.5*(right-left),y=v=>bottom-(v-ymin)/(ymax-ymin)*(bottom-top);
+    font(ctx);ctx.textAlign='right';
+    for(let value=Math.ceil(ymin/2)*2;value<=ymax;value+=2) {
+      const py=y(value);ctx.strokeStyle=palette.grid;ctx.lineWidth=.6;
+      ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(right,py);ctx.stroke();
+      ctx.fillStyle=palette.secondary;ctx.fillText(String(value),left-7,py+4);
+    }
+    ctx.textAlign='center';
+    for(let t=0;t<=5;t++) {ctx.fillText(String(t),x(t),bottom+17);}
+    ctx.fillStyle=palette.text;ctx.fillText('Time from go cue (s)',(left+right)/2,h-3);
+    ctx.textAlign='left';ctx.fillText('Normalized response',left,11);
+    ctx.strokeStyle=palette.secondary;ctx.setLineDash([3,3]);ctx.lineWidth=.8;
+    ctx.beginPath();ctx.moveTo(x(0),top);ctx.lineTo(x(0),bottom);ctx.stroke();ctx.setLineDash([]);
+    ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
+    ctx.fillStyle=palette.early;ctx.globalAlpha=.17;ctx.beginPath();
+    data.times.forEach((t,i)=>i?ctx.lineTo(x(t),y(values[2][i])):ctx.moveTo(x(t),y(values[2][i])));
+    for(let i=data.times.length-1;i>=0;i--) ctx.lineTo(x(data.times[i]),y(values[1][i]));
+    ctx.closePath();ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=palette.early;ctx.lineWidth=2;
+    ctx.beginPath();data.times.forEach((t,i)=>i?ctx.lineTo(x(t),y(values[0][i])):ctx.moveTo(x(t),y(values[0][i])));ctx.stroke();ctx.restore();
+  }
+  function choose(index, announce=false, animate=true) {
+    selected=index;drawMap();
+    readout.textContent=`100 trials · ${data.locations[index].neurons} neurons`;
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+    response.setAttribute('aria-label',`Local normalized response, mean and 10th–90th percentile across 100 trials from ${data.locations[index].neurons} neurons.`);
+    cancelAnimationFrame(animation);
+    const target=curveValues(index), from=displayed;
+    if(!animate||!from||reducedMotion.matches) drawCurve(target);
+    else {
+      const start=performance.now();
+      const step=now=>{
+        const f=Math.min(1,(now-start)/100),blend=1-(1-f)**2;
+        drawCurve(target.map((row,j)=>row.map((v,i)=>from[j][i]+(v-from[j][i])*blend)));
+        if(f<1) animation=requestAnimationFrame(step);
+      };
+      animation=requestAnimationFrame(step);
+    }
+    if(announce) root.querySelector('.dse-announcement').textContent=`Example ${String.fromCharCode(65+index)}, 100 trials from ${data.locations[index].neurons} neurons.`;
+  }
+  function resize() {
+    palette={text:color('--foreground'),secondary:color('--muted-foreground'),grid:color('--border'),
+      surface:color('--background'),mid:color('--muted'),early:color('--viz-series-1'),late:color('--viz-series-2')};
+    [,mapWidth,mapHeight]=prepare(map);[,curveWidth,curveHeight]=prepare(response);
+    if(mapWidth<1||curveWidth<1) return;
+    mapBase();choose(selected,false,false);
+  }
+  function inspect(event) {
+    if(!transform) return;
+    const rect=map.getBoundingClientRect(), mx=event.clientX-rect.left,my=event.clientY-rect.top;
+    let nearest=-1,distance=Infinity;
+    data.locations.forEach((location,index)=>{
+      const [x,y]=position(...location.xy),d=(x-mx)**2+(y-my)**2;
+      if(d<distance){distance=d;nearest=index;}
+    });
+    if(nearest>=0 && nearest!==selected && distance<45**2) choose(nearest);
+  }
+  map.addEventListener('pointermove',inspect);map.addEventListener('pointerdown',inspect);
+  buttons.forEach(button=>button.addEventListener('click',()=>choose(Number(button.dataset.location),true)));
+  new ResizeObserver(resize).observe(root.querySelector('.dse-panels'));
+  new MutationObserver(resize).observe(document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme']});
+  resize();
+})();
+</script>

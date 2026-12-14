@@ -1,0 +1,14 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/observed_response_retrieval
+device: cuda
+cpu_threads: 4
+seed: 42
+neighbors: 10
+anchors_per_activity_range: 200
+minimum_visible_spikes: 1
+minimum_hidden_bins: 8
+minimum_valid_neighbors: 8
+pca_components: 8
+smoothing_ms: 100
+bootstrap_repeats: 2000
+dpi: 180

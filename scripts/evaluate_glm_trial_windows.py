@@ -1,0 +1,16 @@
+"""Evaluate saved full-model predictions in choice-centered trial windows."""
+import argparse
+import os
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--comparison', type=Path, required=True)
+    args = parser.parse_args()
+    for name in ['OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS']:
+        os.environ[name] = '1'
+    from src.experiments.tuning.trial_event_windows import run
+    run(args.comparison.resolve())

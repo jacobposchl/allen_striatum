@@ -1,0 +1,10 @@
+pooled_trials: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/all_sessions
+cluster_source: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_timing_clusters_5min/learned_embedding_umap/trial_level/embedding_clusters
+dec10_extraction: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10/neuron_geometry_recurrence
+apr09_extraction: results/experiments/neuron_tuning_profile/754313_2025-04-09/shared_dec10_direction_bout_psth
+output: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/embedding_cluster_anatomy
+batch_size: 8
+cpu_threads: 4
+device: cuda
+duplicate_site_ap_jitter_mm: 0.035
+seed: 27

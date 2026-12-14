@@ -1,0 +1,14 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/joint_neighbor_response_examples
+device: cuda
+cpu_threads: 4
+seed: 42
+anchors_per_group: 100
+controls_per_neighbor: 5
+low_max_spikes: 5
+medium_max_spikes: 20
+same_neuron_minimum: 8
+different_neuron_minimum: 6
+minimum_hidden_bins: 6
+time_gap_edges_min: [0, 2, 5, 10, 20, 40, 1000]
+dpi: 180

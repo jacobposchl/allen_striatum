@@ -1,0 +1,6 @@
+source: results/experiments/choice_bout_duration
+output: results/experiments/choice_bout_duration/ranked_group_heatmaps
+minimum_panel_trials: 5
+minimum_training_group_trials: 5
+zscore_limit: 2.5
+cpu_threads: 4

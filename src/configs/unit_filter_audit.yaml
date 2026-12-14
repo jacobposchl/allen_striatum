@@ -1,0 +1,5 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/cell_type_firing_distributions/filter_attrition
+regions: [CP, ACB]
+tagged_labels: [D1, D2]
+unit_filters: {}

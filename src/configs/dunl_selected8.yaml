@@ -1,0 +1,16 @@
+source: results/experiments/dunl_interleaved_search
+output: results/experiments/dunl_selected8
+cache: results/cache/dunl_selected8
+model:
+  kernels: 8
+  length: 41
+  sparsity: 0.4
+  steps: 100
+  seed: 0
+batch_size: 512
+activity_tolerance: 1.0e-6
+shape_trials_per_unit: 20
+umap_neighbors: 30
+umap_min_dist: 0.25
+umap_epochs: 300
+seed: 42

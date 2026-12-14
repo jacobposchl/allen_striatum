@@ -1,0 +1,6 @@
+source: results/experiments/dunl_shape_umap
+reconstructions: results/cache/dunl_shape_states/reconstructions.npz
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/dunl_shape_trial_overlays
+history_trials: 3
+seed: 42

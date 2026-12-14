@@ -1,0 +1,7 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+row_order: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/cp_probe_ordered_psth/neuron_row_order.csv
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/cp_outcome_distance_scaled
+probe: results/experiments/trial_reconstruction/mar31_frozen_dec10_cell_type_transfer_100epochs/cell_type_transfer/source_classifier.joblib
+device: cuda
+cpu_threads: 4
+dpi: 200

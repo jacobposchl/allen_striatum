@@ -1,0 +1,9 @@
+source: results/experiments/waveform_spiking_pca
+output: results/experiments/waveform_spiking_cluster_profiles
+stability_repeats: 200
+stability_fraction: 0.8
+seed: 17
+cue_window_s: [-3.0, 4.0]
+cue_bin_s: 0.05
+cue_smoothing_s: 0.10
+baseline_window_s: [-3.0, -1.0]

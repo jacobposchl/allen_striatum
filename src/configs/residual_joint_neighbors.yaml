@@ -1,0 +1,7 @@
+source: results/experiments/trial_reconstruction/activity_only_trial_global_neighbors_cp_acb_50epochs
+output: ${source}/latent_residualization/neighbor_responses
+seed: 42
+cpu_threads: 4
+anchors_per_session: 20
+neighbors: 10
+smoothing_ms: 100

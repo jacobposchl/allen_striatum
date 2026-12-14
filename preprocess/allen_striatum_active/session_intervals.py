@@ -14,7 +14,9 @@ def merge(intervals):
     return np.asarray(result, float).reshape(-1, 2)
 
 
-def epochs(source):
+def epochs(source, info=None):
+    if info is not None and "epoch_intervals" in info:
+        return {k: np.asarray(v, float).reshape(-1, 2) for k, v in info["epoch_intervals"].items()}
     path = "intervals/epochs"
     if path not in source:
         return {}
@@ -63,8 +65,8 @@ def domain_intervals(source, info, domain, buffer_s=0):
         raise ValueError("Use an optotagging buffer with pre_opto, baseline, or behavior")
     clock = info.get("clock", {})
     origin, duration = clock.get("origin_s"), clock.get("duration_s")
-    bounds = [[origin, origin+duration]] if origin is not None and duration is not None else []
-    available = epochs(source)
+    bounds = info.get("recording_intervals", [[origin, origin+duration]] if origin is not None and duration is not None else [])
+    available = epochs(source, info)
     if domain == "full":
         intervals = bounds
     elif domain == "pre_opto":
@@ -84,7 +86,8 @@ def domain_intervals(source, info, domain, buffer_s=0):
     if not len(intervals):
         raise ValueError(f"Domain {domain!r} is unavailable; it is not an empty recording")
     if bounds:
-        intervals = [[max(a, origin), min(b, origin+duration)] for a, b in intervals]
+        from src.data.intervals import intersect
+        intervals = intersect(merge(intervals), bounds)
     return merge(intervals)
 
 
@@ -97,10 +100,13 @@ def qc_intervals(source, info=None):
     onset = opto_start(source)
     if onset is None:
         return np.empty((0, 2))
-    blocks = epochs(source)
+    blocks = epochs(source, info)
     values = [[a, min(b, onset)] for name in ("baseline", "behavior")
               for a, b in blocks.get(name, [])]
     clock = (info or {}).get("clock", {})
+    if info and "recording_intervals" in info:
+        from src.data.intervals import intersect
+        return intersect(merge(values), info["recording_intervals"])
     if clock.get("origin_s") is not None and clock.get("duration_s") is not None:
         low, high = clock["origin_s"], clock["origin_s"] + clock["duration_s"]
         values = [[max(a, low), min(b, high)] for a, b in values]

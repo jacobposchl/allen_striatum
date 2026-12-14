@@ -1,0 +1,5 @@
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials/pooled_trials
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials/pooled_trials/task_association
+minimum_coverage: 0.8
+folds: 5
+dpi: 190

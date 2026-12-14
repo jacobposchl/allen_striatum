@@ -1,0 +1,8 @@
+source: results/experiments/dunl_shape_states
+flexibility: results/experiments/dunl_shape_flexibility
+reconstructions: results/cache/dunl_shape_states/reconstructions.npz
+output: results/experiments/dunl_raw_reconstruction_heatmaps
+examples: [304, 45, 735, 143, 544, 577]
+selection: Five units nearest their region/cell-type group's median test firing rate; CP untagged example is previously highlighted high-variability neuron 735
+display_bin_ms: [50, 250]
+color_percentile: 99.5

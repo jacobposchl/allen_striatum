@@ -1,0 +1,15 @@
+recording: 754313/2025-04-09_15-18-24/experiment1_recording1
+recording_id: 754313_2025-04-09_15-18-24_experiment1_recording1
+pooled_trials: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/all_sessions
+reference_extraction: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10/neuron_geometry_recurrence
+reference_direction: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_timing_clusters_5min/learned_embedding_umap/trial_level/embedding_clusters/reference_598_directions_1to3s/pooled/cache/shared_direction.npz
+output: results/experiments/neuron_tuning_profile/754313_2025-04-09/shared_dec10_direction_bout_psth
+before_s: 1.0
+after_s: 3.0
+bin_size_s: 0.05
+smooth_bins: 3
+bout_gap_s: 0.5
+minimum_bout_trials: 5
+batch_size: 8
+cpu_threads: 4
+device: cuda

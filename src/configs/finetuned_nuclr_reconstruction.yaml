@@ -1,0 +1,95 @@
+identity_checkpoint: results/experiments/nuclr_new_sessions_cp_acb_20s_dropout50/2026-11-06/214648_562359/behavior_drift_sua_mua_10epochs/ckpt/epoch_0010.pt
+output: results/experiments/trial_reconstruction/fresh_reconstruction_finetuned_nuclr_cp_acb_50epochs
+identity_batch_size: 4
+epochs: 50
+batch_size: 8
+sessions_per_step: 2
+evaluation_batch_size: 8
+evaluation_every: 5
+max_units_per_batch: 256
+device: cuda
+cpu_threads: 4
+seed: 17
+data:
+  root: /home/jposchl/data/processed/allen_striatum
+  recordings:
+  - date: '2024-12-10'
+    allow_missing_anatomy: false
+  - date: '2024-12-11'
+    allow_missing_anatomy: false
+  - date: '2024-12-12'
+    allow_missing_anatomy: false
+  - date: '2024-12-13'
+    allow_missing_anatomy: false
+  - date: '2024-12-17'
+    allow_missing_anatomy: false
+  - date: '2025-02-27'
+    allow_missing_anatomy: false
+  - date: '2025-02-28'
+    allow_missing_anatomy: false
+  - date: '2025-03-03'
+    allow_missing_anatomy: false
+  - date: '2025-03-31'
+    allow_missing_anatomy: false
+  - date: '2025-04-08'
+    allow_missing_anatomy: false
+  - date: '2025-04-09'
+    allow_missing_anatomy: false
+  regions:
+  - CP
+  - ACB
+  sorting:
+  - sua
+  - mua
+  require_drift_ptp: true
+  bout_gap_s: 0.5
+  baseline_start_s: -2.0
+  baseline_stop_s: -0.5
+  baseline_prior_s: 0.5
+  response_start_s: -0.5
+  response_stop_s: 3.0
+  bin_size_s: 0.02
+  response_bin_s: 0.1
+  scale_floor_hz: 1.0
+backbone:
+  model:
+    dim: 128
+    heads: 4
+    bins_per_latent: 5
+    dropout: 0.25
+    use_bout_events: true
+  sampling:
+    duration: 3.5
+    bin_size: 0.02
+  compact_temporal: true
+model:
+  state_dim: 64
+  hidden_dim: 256
+  temporal_width: 8
+optimizer:
+  learning_rate: 0.0001
+  weight_decay: 0.001
+  grad_clip: 1.0
+  identity_learning_rate: 1.0e-05
+masking:
+  fraction: 0.35
+  block_bins: 2
+geometry:
+  trial_weight: 0.1
+  warmup_epochs: 0
+  neurons_per_batch: 24
+  margin: 0.1
+  min_harm_gap: 0.001
+  neuron_weight: 0.1
+evaluation:
+  geometry_trials: 16
+  geometry_neurons: 24
+  display_average_trials: 5
+  bout_end_average_trials: 20
+  color_limit: 2.5
+  example_units_dec10:
+  - 159
+  - 136
+  - 132
+  - 386
+identity_attention_chunk_size: 256

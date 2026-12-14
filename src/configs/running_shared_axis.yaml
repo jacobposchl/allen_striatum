@@ -1,0 +1,15 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+axis_positions: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_timing_clusters_5min/learned_embedding_umap/trial_level/embedding_clusters/reference_598_directions_1to3s/pooled/neuron_shared_direction_positions.csv
+unit_source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_onset_timing_clusters_5min/psth_minus1_to_plus3s/units.csv
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/running_bouts_shared_axis
+before_s: 1.0
+after_s: 1.0
+bin_size_s: 0.05
+smooth_bins: 3
+running:
+  onset_cm_s: 1.0
+  offset_cm_s: 0.5
+  detection_sigma_s: 0.2
+  min_duration_s: 2.0
+  merge_gap_s: 1.0
+  min_bout_coverage: 0.95

@@ -1,0 +1,11 @@
+source: results/experiments/dunl_selected8/hybrid_contrastive_10epochs
+output: results/experiments/dunl_selected8/hybrid_contrastive_10epochs/knn_clustering
+neighbors: 20
+resolution: 1.0
+neighbor_sensitivity: [10, 20, 40]
+resolution_sensitivity: [0.5, 1.0, 1.5]
+seeds: [318, 319, 320]
+cpu_threads: 2
+bin_size_s: 0.05
+window_s: [-0.5, 5.0]
+profile_smoothing_bins: 2

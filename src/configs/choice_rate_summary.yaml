@@ -1,0 +1,8 @@
+source_results: results/experiments/choice_rate_ols
+output: results/experiments/choice_rate_ols/summary
+unit_filters: {}
+signed_log_linear_threshold: 1.0
+distribution_bin_width: 1.0
+error_reduction_bin_width_percent: 5.0
+error_reduction_abs_t_thresholds: [1.0, 1.5, 2.0, 2.5, 3.0]
+dpi: 200

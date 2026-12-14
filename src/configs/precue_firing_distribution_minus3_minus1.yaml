@@ -1,0 +1,7 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/precue_firing_distribution_minus3_minus1
+unit_filters: {}
+window_s: [-3.0, -1.0]
+trial_selection: all_go_cues_with_complete_behavior_and_spike_coverage
+density_bandwidth_hz: 1.0
+rate_tick_spacing_hz: 2.0

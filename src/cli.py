@@ -11,8 +11,6 @@ COMMANDS = {
     "training_pipeline": "Pretrain, fine-tune, and export from Brainsets HDF5 recordings",
     "celltypes": "Fit/evaluate a cell-type readout or predict probabilities",
     "export": "Export embeddings from a checkpoint",
-    "glm_pilot": "Fit rich behavioral GLMs with blocked validation and full response curves",
-    "glm_cache": "Cache full-recording GLMs and separate validation across active recordings",
     "probe": "Compare linear decoding of session and animal identity",
     "neighbors": "Plot labeled-neighbor agreement across embedding windows",
     "neighbor_pairs": "Compare raw and class-centered neighbor-score correlations",
@@ -21,24 +19,13 @@ COMMANDS = {
     "pair_diagnostics": "Check shared neighbors, firing rates and unit features for a pair",
     "distance_task": "Discover and validate task associations of direct embedding distances",
     "cluster": "Cluster each recording's embeddings and compare electrophysiology features",
-    "cluster_glm": "Compare saved recording clusters with rich GLM responses",
-    "cluster_glm_cache": "Compare recording clusters across the final GLM cache",
-    "cluster_task_responses": "Inspect observed and held-out task responses of saved clusters",
     "plot": "View embeddings and saved neuron-level features",
     "joint_umap": "Plot passive and active embeddings from the same encoder",
     "encoder_comparison": "Compare matched units and unsupervised structure across encoders",
     "passive_cluster_enrichment": "Evaluate labeled-cell enrichment in passive unsupervised clusters",
-    "encoder_cluster_glm": "Compare encoder clusters with cached functional properties",
-    "encoder_shared_prediction": "Test shared encoder axes and held-out GLM-property prediction",
     "passive_transfer": "Match a passive reference group across recordings and inspect behavior",
-    "active_choice_transfer": "Describe cluster choice responses and test their transfer across active recordings",
-    "active_cue_axes": "Interpret go-cue kernel axes and test frozen axes across recordings",
-    "active_feature_transfer": "Screen individual GLM features for bidirectional recording transfer",
-    "active_outcome_observed": "Check frozen embedding outcome predictions against observed firing",
-    "glm_embedding_maps": "View individual GLM effects on fixed within-session UMAP and PCA coordinates",
     "population_psth": "Plot observed population PSTHs grouped by region and ordered by depth",
     "region_peak_timing": "Compare observed CP and ACB post-cue peak-time distributions",
-    "cue_response_glm": "Fit five-basis go-cue response curves and validate across three trial periods",
     "timing_sorted_psth": "View CP and ACB response shapes ordered by peak time with region and cell-tag strips",
     "response_density": "Overlay time-resolved CP and ACB normalized response densities",
     "running_correlation": "View rolling firing/speed correlations at several lags",
@@ -56,7 +43,7 @@ def load_config(command, overrides, name=None):
     from omegaconf import OmegaConf
 
     source = Path(__file__).resolve().parent
-    directories = [source / "configs", source / "glm" / "configs",
+    directories = [source / "configs",
                    *sorted((source / "experiments").glob("*/configs"))]
     requested = Path(name or command).expanduser()
     if requested.suffix not in {".yaml", ".yml"}:
@@ -105,10 +92,6 @@ def dispatch(command, cfg):
         from src.embeddings.export import run
     elif command == "celltypes":
         from src.celltypes.workflow import run
-    elif command == "glm_pilot":
-        from src.glm.pilot import run
-    elif command == "glm_cache":
-        from src.glm.cache import run
     elif command == "probe":
         from src.experiments.transfer.identity_probe import run
     elif command == "neighbors":
@@ -125,40 +108,18 @@ def dispatch(command, cfg):
         from src.experiments.neighbors.distance_task import run
     elif command == "cluster":
         from src.experiments.clustering.clustering import run
-    elif command == "cluster_glm":
-        from src.experiments.clustering.cluster_glm import run
-    elif command == "cluster_glm_cache":
-        from src.experiments.clustering.cluster_glm_cache import run
-    elif command == "cluster_task_responses":
-        from src.experiments.clustering.cluster_task_responses import run
     elif command == "joint_umap":
         from src.embeddings.joint_umap import run
     elif command == "encoder_comparison":
         from src.experiments.transfer.encoder_comparison import run
     elif command == "passive_cluster_enrichment":
         from src.experiments.clustering.passive_cluster_enrichment import run
-    elif command == "encoder_cluster_glm":
-        from src.experiments.transfer.encoder_cluster_glm import run
-    elif command == "encoder_shared_prediction":
-        from src.experiments.transfer.encoder_shared_prediction import run
     elif command == "passive_transfer":
         from src.experiments.transfer.passive_transfer import run
-    elif command == "active_choice_transfer":
-        from src.experiments.transfer.active_choice_transfer import run
-    elif command == "active_cue_axes":
-        from src.experiments.transfer.active_cue_axes import run
-    elif command == "active_feature_transfer":
-        from src.experiments.transfer.active_feature_transfer import run
-    elif command == "active_outcome_observed":
-        from src.experiments.transfer.active_outcome_observed import run
-    elif command == "glm_embedding_maps":
-        from src.experiments.responses.glm_embedding_maps import run
     elif command == "population_psth":
         from src.experiments.responses.population_psth import run
     elif command == "region_peak_timing":
         from src.experiments.responses.region_peak_timing import run
-    elif command == "cue_response_glm":
-        from src.experiments.responses.cue_response import run
     elif command == "timing_sorted_psth":
         from src.experiments.responses.timing_sorted_psth import run
     elif command == "response_density":

@@ -1,0 +1,9 @@
+analysis_folder: results/experiments/nuclr_new_sessions_cp_acb_20s_dropout50/2026-11-06/214648_562359/behavior_drift_sua_mua_10epochs/identity_analysis
+recording_root: /home/jposchl/data/processed/allen_striatum
+before_s: 2.0
+after_s: 3.0
+bin_size_s: 0.05
+smoothing_sigma_s: 0.1
+display_groups: 6
+rate_color_quantile: 0.995
+z_color_limit: 3.0

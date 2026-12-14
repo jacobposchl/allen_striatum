@@ -1,0 +1,13 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/neuron_state_gallery/three_trial_method_comparison
+unit_id: 159
+trials_per_group: 3
+cluster_counts: [2, 3, 4, 5, 6, 7, 8, 9, 10]
+methods: [ward, average, spectral]
+bootstrap_repeats: 50
+example_k: 3
+spectral_bandwidth: median_cosine_distance
+seed: 42
+device: cuda
+cpu_threads: 4
+dpi: 180

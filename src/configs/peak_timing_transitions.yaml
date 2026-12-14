@@ -1,0 +1,8 @@
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials/transition_sequences
+near_threshold_s: 0.1
+minimum_transition_coverage: 0.5
+minimum_pair_overlap: 50
+minimum_cluster_size: 10
+null_repeats: 100
+seed: 42

@@ -1,0 +1,6 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+scores: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/cp_condition_umap/probe_side/neuron_probe_scores.csv
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/cp_probe_ordered_psth
+bin_size_s: 0.02
+zscore_limit: 2.5
+dpi: 200

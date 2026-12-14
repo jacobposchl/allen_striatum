@@ -1,0 +1,12 @@
+source: results/experiments/population_forecast/all_regions_fixed_nuclr_geometry_10epochs/dynamic_umap/one_second_since_cue_excluding_2025-04-08
+forecast_source: results/experiments/population_forecast/all_regions_fixed_nuclr_geometry_10epochs
+output: results/experiments/population_forecast/all_regions_fixed_nuclr_geometry_10epochs/dynamic_umap/one_second_since_cue_excluding_2025-04-08/pc_predictors
+components: 6
+folds: 5
+block_seconds: 60
+purge_seconds: 20
+spline_knots: 6
+ridge_alpha: 10
+minimum_speed_coverage: 0.9
+cpu_threads: 4
+seed: 0

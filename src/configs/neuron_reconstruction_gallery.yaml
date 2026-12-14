@@ -1,0 +1,9 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_repulsion_validation_100epochs
+cluster_source: results/experiments/trial_reconstruction/dec10_learned_static_repulsion_validation_100epochs/cluster_method_sweep
+output: results/experiments/trial_reconstruction/dec10_learned_static_repulsion_validation_100epochs/joint_cluster_prediction_k2_k8/full_model_capability/neuron_gallery_100ms_5trials
+trial_average: 5
+response_bin_s: 0.1
+device: cuda
+cpu_threads: 4
+plot_workers: 4
+plot_dpi: 140

@@ -1,0 +1,15 @@
+source: results/experiments/dunl_selected8
+reconstructions: results/cache/dunl_selected8/test_reconstructions.npz
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/dunl_selected8/behavior_profiles
+seed: 83
+permutations: 4999
+permutation_block_trials: 20
+minimum_trials: 30
+minimum_category_trials: 5
+cv_folds: 5
+cv_repeats: 3
+cv_block_trials: 5
+ridge_alphas: [1.0, 10.0, 100.0, 1000.0, 1000000.0]
+inner_folds: 3
+fdr: 0.05

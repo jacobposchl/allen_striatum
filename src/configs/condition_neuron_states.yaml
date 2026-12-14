@@ -1,0 +1,15 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/neuron_state_gallery/condition_averages_umap
+unit_id: 159
+metric: cosine
+trials_per_group: 5
+max_states: 10
+gap_references: 20
+seed: 42
+device: cuda
+cpu_threads: 4
+dpi: 180
+umap:
+  neighbors: 5
+  min_dist: 0.3
+  epochs: 500

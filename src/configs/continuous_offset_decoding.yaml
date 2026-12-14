@@ -1,0 +1,18 @@
+source: results/experiments/nuclr_bout_events/2026-10-28/033011_160954/onset_offset_inputs/trial_embedding_views/dec10
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+output: ${source}/task_decoding/continuous_offset_decoding
+bout_gap_s: 0.5
+offset_start_s: -1.0
+offset_stop_s: 1.0
+seed: 27
+bin_size_s: 0.05
+smooth_sigma_s: 0.05
+split_chunk_trials: 20
+split_phases: [0, 10]
+purge_trials: 5
+rolling_test_trials: 20
+window_stride: 5
+minimum_outcome_trials: 5
+minimum_windows: 6
+replication_threshold: 0.5
+examples: [159, 136, 132, 386]

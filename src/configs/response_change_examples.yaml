@@ -1,0 +1,16 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_onset_timing_clusters_5min
+change_source: results/experiments/neuron_tuning_profile/745502_2024-12-10/condition_bout_response_change
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/response_change_examples
+examples_per_group: 3
+minimum_active_fraction: 0.8
+bin_size_s: 0.1
+smooth_sigma_s: 0.0
+response_start_s: -2.0
+response_stop_s: 3.0
+baseline_start_s: -2.0
+baseline_stop_s: -0.5
+rolling_trials: 5
+minimum_trials: 3
+bout_end_rolling_trials: 20
+zscore_limit: 3.0

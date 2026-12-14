@@ -1,0 +1,10 @@
+firing_rate_results: results/experiments/tuning/all_recordings_5minute_firing_rates
+output: results/experiments/tuning/pre_opto_rate_stability
+bin_minutes: 5
+endpoint_minutes: 10
+sorting: [sua, mua]
+rate_scale: hz
+pre_opto: true
+bootstrap_repeats: 1000
+seed: 42
+dpi: 180

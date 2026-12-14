@@ -1,0 +1,12 @@
+source: results/experiments/trial_reconstruction/activity_only_trial_global_neighbors_cp_acb_50epochs
+output: ${source}/latent_residualization/joint_neighbor_ward
+seed: 42
+cpu_threads: 4
+anchors_per_neuron: 3
+query_batch_size: 256
+neighbor_counts: [0, 3, 5, 10]
+reference_neighbors: 10
+display_clusters: 8
+coarse_clusters: 4
+cluster_counts: [2, 3, 4, 6, 8, 10, 12, 16]
+silhouette_points: 2000

@@ -1,0 +1,21 @@
+source: results/experiments/shared_temporal_factors
+comparison: results/experiments/temporal_factor_evaluation
+output: results/experiments/dunl_responses
+reference_root: results/cache/dunl_reference
+reference_commit: 23a34f40b122c3ccf3715995f0dd19fcbbcb46a2
+reference_sha256: 3a47de519fc3f65d2805d74412039fb9197779cb4769f4446dbdfec863350aed
+kernel_counts: [4, 8]
+kernel_duration_s: [1.05, 2.05]
+sparsity: [0.1, 0.4, 1.0]
+unrolling_steps: 100
+inference_step: 0.05
+epochs: 15
+patience: 4
+trials_per_unit_per_epoch: 24
+validation_trials_per_unit: 10
+batch_size: 512
+learning_rate: 0.003
+kernel_smoothness: 0.01
+seed: 0
+training_mode: reconstruction
+background: trial_constant

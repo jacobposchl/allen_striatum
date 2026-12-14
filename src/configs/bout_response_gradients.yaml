@@ -1,0 +1,8 @@
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_response_vectors_100ms_qc
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_response_gradients_100ms_qc
+pca_dimensions: [1, 2, 3, 5, 10]
+cluster_counts: [2, 3, 4, 5, 8]
+profile_slices: 7
+split_repeats: 20
+seed: 42
+cpu_threads: 4

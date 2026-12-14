@@ -1,0 +1,11 @@
+source_results: results/experiments/choice_rate_ols
+output: results/experiments/choice_rate_ols/predictions
+unit_filters: {}
+labels: [D1, D2, Unlabeled]
+zoom_trials: 50
+dpi: 180
+# Illustrations selected by held-out performance within each cell type.
+selections:
+  - {name: Strongest, quantile: 1.0}
+  - {name: Near median, quantile: 0.5}
+  - {name: Lower-performing, quantile: 0.1}

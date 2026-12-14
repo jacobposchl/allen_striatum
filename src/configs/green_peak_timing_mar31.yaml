@@ -1,0 +1,12 @@
+recording: 754313/2025-03-31_14-54-44/experiment1_recording1
+session_title: March 31
+population_label: CP/ACB units
+regions: [CP, ACB]
+output: results/experiments/neuron_tuning_profile/754313_2025-03-31/green_peak_timing
+bin_size_s: 0.1
+smooth_sigma_s: 0.1
+response_start_s: -0.5
+response_stop_s: 0.5
+bout_gap_s: 0.5
+windows: [1, 2, 3, 10]
+minutes: [25, 45]

@@ -1,0 +1,4 @@
+source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/embedding_cluster_anatomy
+output: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/embedding_cluster_anatomy/pairwise_distance
+distance_bins: 24
+minimum_pairs_per_bin: 30

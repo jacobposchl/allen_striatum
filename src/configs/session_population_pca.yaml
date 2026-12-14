@@ -1,0 +1,11 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/session_population_pca_trial_bounds
+regions: [CP, ACB]
+# Empty means inherit src/configs/unit_filters.yaml without overrides.
+unit_filters: {}
+bin_size_s: 0.1
+# Fit all complete bins from annotated trial start to end, without weighting
+# trials equally or extending boundaries to include the end of a lick bout.
+bout_gap_s: 0.5
+standardize_units: true
+cpu_threads: 4

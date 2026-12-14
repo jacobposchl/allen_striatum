@@ -1,0 +1,4 @@
+source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/dynamic_umap/dec10
+output: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/dynamic_umap/dec10/time_distance_matrix
+sample_step_s: 1.0
+dpi: 200

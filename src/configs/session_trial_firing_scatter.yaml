@@ -1,0 +1,8 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/session_trial_firing_scatter
+regions: [CP, ACB]
+labels: [D1, D2]
+unit_filters: {}
+ccf_ml_midline_um: 5700.0
+trial_start_column: start_time
+trial_stop_column: stop_time

@@ -1,0 +1,12 @@
+source: results/experiments/choice_bout_duration
+rankings: results/experiments/choice_bout_duration/ranked_group_heatmaps/neuron_rankings.csv
+output: results/experiments/choice_bout_duration/response_signs
+event_window_s: 0.1
+minimum_trials: 30
+minimum_blocks: 15
+dependence_block_trials: 10
+bootstrap_samples: 1999
+null_samples: 19999
+fdr: 0.05
+seed: 20261115
+cpu_threads: 4

@@ -1,0 +1,40 @@
+source: results/experiments/dunl_selected8
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/dunl_selected8/hybrid_contrastive_10epochs
+cache: results/cache/dunl_selected8/contrastive_features
+epochs: 10
+seed: 318
+cpu_threads: 2
+bin_size_s: 0.05
+window_s: [-0.5, 5.0]
+inference_batch_size: 512
+matching:
+  partitions: 8
+  reference_fraction: 0.5
+  neighbors: 5
+  time_pool_bins: 5
+  minimum_trial_separation: 5
+  behavior_weight: 0.5
+  neural_weight: 0.5
+  contribution_scale_floor: 0.1
+model:
+  channels: 10
+  bins_per_token: 5
+  dimension: 64
+  projection_dimension: 32
+  heads: 4
+  dropout: 0.1
+training:
+  pairs_per_batch: 8
+  neurons_per_pair: 32
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  temperature: 0.15
+  background_dropout: 0.5
+  input_noise: 0.03
+  clip_gradient: 1.0
+evaluation:
+  pairs_per_recording: 40
+  matching_partitions: 4
+  profile_neighbors: 10
+  embedding_trials_per_condition: 20

@@ -1,0 +1,16 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+recording_root: null
+output: results/experiments/responses/population_psth_dec10_default_qc_finite_drift
+animal: '745502'
+session: '2024-12-10_12-06-14'
+sorting: [sua, mua]
+regions: [CP, ACB]
+depth_ascending: false
+depth_axis_label: Superficial → deep
+before_s: 2.0
+after_s: 3.0
+bin_size_s: 0.05
+baseline_s: [-1.0, -0.2]
+color_quantile: 0.99
+rate_color_transform: linear
+rate_log_offset_hz: 0.1

@@ -1,0 +1,7 @@
+source: results/experiments/dunl_interleaved_search
+output: results/experiments/dunl_kernel_occupancy
+batch_size: 512
+permutations: 9999
+rate_bins: 3
+activity_tolerance: 0.000001
+seed: 0

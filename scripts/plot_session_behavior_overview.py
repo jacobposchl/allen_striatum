@@ -150,19 +150,22 @@ def load_behavior(window):
     return trials, selected, events, mean_speed, counts, bin_edges, audit
 
 
-def draw(trials, selected, events, mean_speed, bin_edges, audit, out):
+def draw(trials, selected, events, mean_speed, bin_edges, audit, out=None, *, fig=None, axes=None):
     plt.rcParams.update({
         "font.family": "DejaVu Sans", "font.size": 10,
         "svg.fonttype": "none", "pdf.fonttype": 42,
         "axes.labelcolor": MUTED, "xtick.color": MUTED, "ytick.color": MUTED,
     })
-    fig, axes = plt.subplots(4, 1, sharex=True, figsize=(13.2, 6.6),
-                             gridspec_kw={"height_ratios": [1.2, 1.9, 1.25, 1.25]})
-    fig.subplots_adjust(left=.135, right=.975, bottom=.105, top=.88, hspace=.33)
+    standalone = fig is None
+    if standalone:
+        fig, axes = plt.subplots(4, 1, sharex=True, figsize=(13.2, 6.6),
+                                 gridspec_kw={"height_ratios": [1.2, 1.9, 1.25, 1.25]})
+        fig.subplots_adjust(left=.135, right=.975, bottom=.105, top=.88, hspace=.33)
     title = "Behavior before optotagging" if audit["window"] == "behavior" else "First 30 minutes"
     end_s = audit["window_recording_s"][1]
-    fig.suptitle(f"745502  ·  2024-12-10  ·  {title}", x=.5, y=.965,
-                 fontsize=15, weight="bold", color=INK)
+    if standalone:
+        fig.suptitle(f"745502  ·  2024-12-10  ·  {title}", x=.5, y=.965,
+                     fontsize=15, weight="bold", color=INK)
 
     for ax in axes:
         ax.set_xticks(np.arange(0, end_s / 60 + .001, 5 if end_s <= 1800 else 10))
@@ -239,9 +242,10 @@ def draw(trials, selected, events, mean_speed, bin_edges, audit, out):
     axes[-1].tick_params(axis="x", length=3, width=.7, pad=9)
     axes[-1].set_xlabel("Recording time (min)", labelpad=10, fontsize=10.5)
 
-    for extension in ("png", "svg", "pdf"):
-        fig.savefig(out / f"session_behavior_{audit['window']}.{extension}", dpi=200, facecolor="white")
-    plt.close(fig)
+    if standalone:
+        for extension in ("png", "svg", "pdf"):
+            fig.savefig(out / f"session_behavior_{audit['window']}.{extension}", dpi=200, facecolor="white")
+        plt.close(fig)
 
 
 def save_csv(out, name, fields, rows):

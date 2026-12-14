@@ -1,0 +1,9 @@
+source: results/experiments/nuclr_3p5s_pilot/2026-10-27/165245_698434/contrastive_only_10epochs/cue_trial_umap/dec10
+output: results/experiments/nuclr_3p5s_pilot/2026-10-27/165245_698434/contrastive_only_10epochs/cue_trial_umap/dec10/joint_conditions
+neighbors: 15
+min_dist: 0.1
+seed: 27
+cpu_threads: 4
+figure_size: [24, 9]
+point_size: 2.8
+dpi: 200

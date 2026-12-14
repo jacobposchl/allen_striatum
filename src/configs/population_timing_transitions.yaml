@@ -1,0 +1,5 @@
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials/transition_sequences
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials/transition_sequences/population_comparison
+minimum_association_pairs: 50
+minimum_neuron_overlap: 50
+minimum_trial_overlap: 50

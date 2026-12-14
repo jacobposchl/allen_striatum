@@ -1,0 +1,13 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/depth_rate_drift
+regions: [CP, ACB]
+sorting: [sua, mua]
+fine_bin_s: 0.1
+display_bin_s: 10.0
+depth_bin_um: 200.0
+cue_exclusion_s: 3.0
+minimum_exposure_s: 1.0
+change_flank_s: 120.0
+change_minimum_mean_rate_hz: 0.1
+change_minimum_z: 1.0
+cpu_threads: 4

@@ -1,0 +1,7 @@
+source: results/experiments/trial_event_glm/745502_2024-12-10_12-06-14_experiment1_recording1
+output: results/experiments/trial_event_glm/745502_2024-12-10_12-06-14_experiment1_recording1/covariate_comparison
+speed_transform: log1p_cm_s
+time_knot_spacing_s: 600.0
+coefficient_prior_sd: 2.0
+max_iter: 600
+workers: 6

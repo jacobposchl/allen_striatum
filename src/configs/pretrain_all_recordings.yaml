@@ -1,0 +1,26 @@
+defaults:
+  - pretrain
+  - override data: active
+  - _self_
+
+cohort: null
+data:
+  regions: null
+  include_unknown_regions: true
+  sorting: [sua, mua]
+  tip_sites: null
+  buffer_s: 3.0
+
+epochs: 20
+batch_size: 16
+device: cuda
+output_root: results/experiments/nuclr_all_recordings
+run_name: contrastive_only
+export:
+  enabled: false
+
+# Pool directly into one vector per recorded unit after training.
+region_umap:
+  batch_size: 1
+  neighbors: 15
+  min_dist: 0.1

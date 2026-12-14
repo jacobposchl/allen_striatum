@@ -1,0 +1,12 @@
+source_results: results/experiments/choice_rate_ols
+output: results/experiments/choice_rate_ols/timecourses
+unit_filters: {}
+top_neurons: 20
+domain: behavior
+bin_seconds: 0.05
+smoothing_seconds: 60
+lick_smoothing_seconds: 60
+reward_window_trials: 3
+display_step_seconds: 1
+log_rate_floor_hz: 0.01
+dpi: 180

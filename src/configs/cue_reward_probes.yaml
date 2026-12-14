@@ -1,0 +1,6 @@
+source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10
+output: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10/reward_colors/linear_probes
+seed: 0
+cpu_threads: 4
+ridge_alphas: [0.1, 1.0, 10.0, 100.0, 1000.0]
+bootstrap_repeats: 2000

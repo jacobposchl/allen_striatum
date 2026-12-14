@@ -1,0 +1,8 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/ccf_probe_views
+mesh_cache: results/cache/allen_ccf_2017_meshes
+atlas_version: annotation/ccf_2017
+unit_filters: {}
+regions: null
+plotly_source: https://cdn.plot.ly/plotly-4.1.1.min.js
+plotly_cache: results/cache/plotly/plotly-4.1.1.min.js

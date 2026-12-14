@@ -1,0 +1,12 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+reference: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/conditional_response_groups
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/local_response_validation
+seed: 2042
+cpu_threads: 4
+split_repeats: 200
+minimum_training_trials: 8
+pair_time_scale_minutes: 2.0
+pair_duration_scale_seconds: 0.5
+bootstrap_samples: 1000
+example_units: [159, 136, 132, 386]
+dpi: 170

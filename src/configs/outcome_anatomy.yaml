@@ -1,0 +1,8 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_drift_ptp_default_qc_validation_100epochs
+output: ${source}/latent_maps/neuron_trial_averages/outcome_anatomy
+cpu_threads: 1
+seeds: [42, 43, 44, 45, 46]
+outer_folds: 5
+inner_folds: 3
+penalties: [0.0001, 0.001, 0.01, 0.1, 1, 10, 100, 1000, 10000]
+plot_dpi: 180

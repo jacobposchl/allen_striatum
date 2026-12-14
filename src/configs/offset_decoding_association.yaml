@@ -1,0 +1,9 @@
+source: results/experiments/nuclr_bout_events/2026-10-28/033011_160954/onset_offset_inputs/trial_embedding_views/dec10
+peak_source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing
+output: ${source}/task_decoding/offset_response_association
+minimum_trials: 5
+bootstrap_repeats: 200
+resample_block_trials: 5
+disjoint_repeats: 10
+seed: 27
+examples: [159, 136, 132, 386]

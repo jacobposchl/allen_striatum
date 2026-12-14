@@ -1,0 +1,27 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/choice_rate_ols
+regions: [CP, ACB]
+labels: [D1, D2, Unlabeled]
+unit_filters: {}
+ccf_ml_midline_um: 5700.0
+trial_filter_policy: existing_history_aware_audit
+window: choice_lick
+window_s: [-0.5, 1.0]
+model:
+  estimator: ols
+  response: firing_rate_hz
+  side_coding: ipsilateral_0.5_contralateral_minus0.5
+  outcome_coding: reward_0.5_omission_minus0.5
+  interaction: true
+time_sensitivity:
+  degree: 3
+uncertainty:
+  method: cluster_sandwich_CR1
+  block_trials: 10
+validation:
+  folds: 3
+  split: contiguous_chronological_block_groups
+  guard_blocks: 1
+  baseline: training_mean_rate
+  # Flag sparse conditions without discarding otherwise estimable OLS fits.
+  min_condition_trials_warning: 5

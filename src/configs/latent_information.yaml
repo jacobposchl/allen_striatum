@@ -1,0 +1,17 @@
+model_run: results/experiments/trial_reconstruction/all_sessions_static8_population32_2s_20ms_geometry_10epochs
+local_run: results/experiments/trial_reconstruction/all_sessions_local8_population32_2s_20ms_geometry_10epochs
+output: results/experiments/trial_reconstruction/static_code_latent_information
+device: cuda
+cpu_threads: 4
+seed: 31
+analysis_bin_s: 0.1
+active_rate_hz: 1.0
+outer_folds: 5
+inner_folds: 3
+alphas: [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0]
+rbf_lengths: [0.5, 1.0, 2.0]
+whitening_rtol: 0.00001
+shuffle_repeats: 20
+centroid:
+  min_spikes: 5
+  min_trials: 50

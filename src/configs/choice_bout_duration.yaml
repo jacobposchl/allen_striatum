@@ -1,0 +1,19 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/choice_bout_duration
+bout_gap_s: 0.5
+window_s: [-0.5, 3.0]
+bin_size_s: 0.1
+regions: [CP, ACB]
+sorting: [sua]
+require_default_qc: true
+minimum_trials: 60
+minimum_active_fraction: 0.7
+minimum_mean_rate_hz: 1.0
+dependence_block_trials: 10
+minimum_blocks: 15
+bootstrap_samples: 1999
+null_samples: 19999
+folds: 5
+fdr: 0.05
+seed: 20261115
+cpu_threads: 4

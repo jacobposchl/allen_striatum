@@ -1,0 +1,12 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+cohort: results/cache/dunl_shape_states/units.csv
+flexibility: results/experiments/dunl_shape_flexibility
+biology: results/experiments/dunl_shape_biology
+states: results/experiments/dunl_shape_states
+directions: results/experiments/dunl_shape_directions/vertical_directions
+direction_behavior: results/experiments/dunl_direction_behavior
+updating: results/experiments/shape_behavior_updating
+output: results/experiments/pathway_functional_groups
+seed: 157
+permutations: 20000
+bootstrap_repeats: 5000

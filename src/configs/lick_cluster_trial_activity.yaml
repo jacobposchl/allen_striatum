@@ -1,0 +1,7 @@
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_timing_clusters
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_timing_clusters/choice_aligned_activity
+alignment: choice_time
+before_s: 2.0
+after_s: 3.0
+bin_size_s: 0.05
+smoothing_sigma_s: 0.05

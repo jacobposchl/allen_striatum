@@ -1,0 +1,13 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10/neuron_geometry_recurrence
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_bout_response_directions
+bout_gap_s: 0.5
+minimum_licks: 3
+before_s: 1.0
+after_s: 1.0
+bin_size_s: 0.05
+smooth_bins: 3
+folds: 5
+inner_folds: 3
+ridge_fractions: [0.0001, 0.001, 0.01, 0.1, 1.0]
+cpu_threads: 4

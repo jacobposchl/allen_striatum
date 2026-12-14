@@ -1,0 +1,12 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/session_unit_counts
+regions: [CP, ACB]
+unit_filters: {}
+colors:
+  D1: '#d17b31'
+  D2: '#347eb8'
+  Untagged: '#bcc1c8'
+figure:
+  width: 11.2
+  height: 4.6
+  dpi: 220

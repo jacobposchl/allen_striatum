@@ -1,0 +1,80 @@
+data_run: results/experiments/trial_reconstruction/pooled_static_five_sessions_10epochs
+output: results/experiments/trial_reconstruction/apr09_reproducibility_fresh_100epochs
+epochs: 100
+batch_size: 8
+evaluation_batch_size: 4
+max_units_per_batch: 256
+device: cuda
+cpu_threads: 4
+seed: 17
+initialization_seed: 29
+data:
+  root: /home/jposchl/data/processed/allen_striatum
+  recordings:
+  - date: '2025-04-09'
+    allow_missing_anatomy: false
+  regions:
+  - CP
+  - ACB
+  sorting:
+  - sua
+  - mua
+  bout_gap_s: 0.5
+  baseline_start_s: -2.0
+  baseline_stop_s: -0.5
+  baseline_prior_s: 0.5
+  response_start_s: -0.5
+  response_stop_s: 3.0
+  bin_size_s: 0.02
+  response_bin_s: 0.1
+  scale_floor_hz: 1.0
+backbone:
+  model:
+    dim: 128
+    heads: 4
+    bins_per_latent: 5
+    dropout: 0.25
+    use_bout_events: true
+  sampling:
+    duration: 3.5
+    bin_size: 0.02
+  compact_temporal: true
+model:
+  state_dim: 64
+  hidden_dim: 256
+  temporal_width: 8
+optimizer:
+  learning_rate: 0.0001
+  weight_decay: 0.001
+  grad_clip: 1.0
+masking:
+  fraction: 0.35
+  block_bins: 2
+geometry:
+  trial_weight: 0.1
+  neuron_weight: 0.1
+  warmup_epochs: 1
+  neurons_per_batch: 24
+  margin: 0.1
+  min_harm_gap: 0.001
+evaluation:
+  geometry_trials: 16
+  geometry_neurons: 32
+  display_average_trials: 5
+  bout_end_average_trials: 20
+  color_limit: 2.5
+  example_units_dec10:
+  - 159
+  - 136
+  - 132
+  - 386
+  example_units:
+  - 715
+  - 787
+  - 289
+  - 543
+validation:
+  fraction: 0.15
+  time_segments: 10
+  candidates: 2000
+  seed: 1701

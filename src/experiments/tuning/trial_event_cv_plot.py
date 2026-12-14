@@ -1,5 +1,6 @@
 """Population-level quantitative review of trial-response cross-validation."""
 import json
+from html import escape
 
 import numpy as np
 import pandas as pd
@@ -73,7 +74,7 @@ def plot(out):
         '<style>body{max-width:1200px;margin:36px auto;padding:0 20px;font:16px system-ui;color:#263444}'
         'img{width:100%}a{color:#326d9b}p{line-height:1.5}</style>'
         '<h1>Trial-response validation</h1>'
-        f'<p>745502 · December 10, 2024 · {summary["n_choice_trials"]} choices · '
+        f'<p>{escape(str(summary["animal"]))} · {escape(str(summary["session"]))} · {summary["n_choice_trials"]} choices · '
         f'{summary["cv_complete"]}/{summary["n_units"]} neurons with complete validation fits.</p>'
         '<p>Nine consecutive trial blocks, three sub-blocks each. Three held-out folds; fixed regularization. '
         'Scores refer to choice-response windows. The shared-response reference ignores choice side and outcome.</p>'

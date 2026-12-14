@@ -1,0 +1,9 @@
+defaults:
+  - pretrain_3p5s_pilot
+  - _self_
+
+loss:
+  low_rate_threshold_hz: 1.0
+  low_rate_weight: 2.0
+output_root: results/experiments/nuclr_3p5s_anchor_weighting
+run_name: low_rate_2x_10epochs

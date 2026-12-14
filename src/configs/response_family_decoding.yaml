@@ -1,0 +1,12 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/local_response_validation/family_decoding
+seed: 2042
+cpu_threads: 4
+folds: 5
+inner_folds: 3
+history_trials: 5
+ridge_alphas: [1, 10, 100, 1000]
+bootstrap_block_trials: 20
+bootstrap_repeats: 1000
+high_prevalence_quantile: 0.9
+dpi: 170

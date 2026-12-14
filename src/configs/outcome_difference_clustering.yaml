@@ -1,0 +1,5 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_drift_ptp_default_qc_validation_100epochs/latent_maps/neuron_trial_averages/reward_minus_omission
+output: ${source}/ward_clustering
+clusters: 2
+cpu_threads: 1
+plot_dpi: 180

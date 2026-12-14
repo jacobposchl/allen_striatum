@@ -1,0 +1,17 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+reference_units: results/experiments/pooled_go_cue_psth/units.csv
+output: results/experiments/pre_cue_rate_distributions
+unit_filters: {}
+labels: [D1, D2]
+pre_cue_window_s: [-3.0, 0.0]
+cue_coverage_window_s: [-3.0, 5.0]
+trial_selection: all_annotated_cues_with_full_behavior_coverage
+trial_pooling: all_choices_and_outcomes_each_trial_once
+histogram_bin_width_hz: 1.0
+colors:
+  D1: '#d17b31'
+  D2: '#347eb8'
+figure:
+  width: 7.5
+  height: 4.5
+  dpi: 200

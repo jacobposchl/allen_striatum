@@ -1,0 +1,14 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials
+units: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_onset_timing_clusters_5min/units.csv
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials/duration_matched
+maximum_duration_difference_s: 0.1
+sensitivity_maximum_time_difference_s: 600
+bin_size_s: 0.1
+smooth_sigma_s: 0.1
+response_start_s: -1.5
+response_stop_s: 3.0
+example_units: [159, 136, 132, 386]
+bootstrap_samples: 1000
+seed: 42
+dpi: 180

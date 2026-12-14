@@ -1,0 +1,4 @@
+source: results/experiments/nuclr_all_recordings/2026-10-26/191424_042747/contrastive_only/region_umap/pooled_coordinates.csv
+output: results/experiments/nuclr_all_recordings/2026-10-26/191424_042747/contrastive_only/region_umap/metadata_coloring
+seed: 0
+dpi: 180

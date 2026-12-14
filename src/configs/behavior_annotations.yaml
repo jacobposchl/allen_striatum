@@ -1,0 +1,28 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/behavior_annotations
+# Behavior-only analysis: no neuronal eligibility or neural-model trial exclusions.
+domain: behavior
+rolling_trials: 20
+rolling_minimum_trials: 5
+foraging_efficiency:
+  benchmark: allen_expected_baited_forager
+  exclude_no_response: true
+  exclude_autowater: true
+  source: https://github.com/AllenNeuralDynamics/aind-dynamic-foraging-basic-analysis/blob/main/src/aind_dynamic_foraging_basic_analysis/metrics/foraging_efficiency.py
+licks:
+  window_s: [-2.0, 4.0]
+  bin_s: 0.05
+  smoothing_sigma_s: 0.05
+  exclude_autowater: true
+  censor_at_adjacent_cues: true
+colors:
+  left: '#347eb8'
+  right: '#d17b31'
+  ink: '#42464c'
+  muted: '#969ca5'
+  grid: '#eceef0'
+figure:
+  width: 18.0
+  session_row_height: 2.0
+  row_gap: 0.49
+  dpi: 200

@@ -1,0 +1,10 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/neuron_state_gallery
+device: cuda
+cpu_threads: 4
+seed: 42
+max_states: 10
+gap_references: 20
+default_trial_average: 5
+preview_unit: 159
+dpi: 180

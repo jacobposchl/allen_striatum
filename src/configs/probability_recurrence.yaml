@@ -1,0 +1,14 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/probability_recurrence
+device: cuda
+cpu_threads: 4
+minimum_trials: 5
+minimum_separation_min: 10
+separation_caliper_min: 5
+midpoint_caliper_min: 5
+matched_controls: 3
+nuisance_ridge: 1.0
+permutations: 5000
+temporal_strata: 3
+seed: 42
+dpi: 180

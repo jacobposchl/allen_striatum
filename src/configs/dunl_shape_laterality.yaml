@@ -1,0 +1,11 @@
+source: results/experiments/dunl_shape_states
+flexibility: results/experiments/dunl_shape_flexibility
+biology: results/experiments/dunl_shape_biology
+units: results/cache/dunl_shape_states/units.csv
+reconstructions: results/cache/dunl_shape_states/reconstructions.npz
+output: results/experiments/dunl_shape_laterality
+ccf_ml_midline_um: 5700.0
+seed: 74
+permutations: 2000
+trial_block_size: 20
+minimum_trials_per_choice: 5

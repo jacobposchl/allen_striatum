@@ -1,0 +1,10 @@
+source_results: results/experiments/tuning/pre_opto_rate_stability
+output: results/experiments/tuning/pre_opto_rate_stability/log_session_scales
+bin_minutes: 5
+rate_scale: hz
+rate_color_transform: log1p
+rate_log_offset_hz: 0.1
+session_rate_scale: true
+rate_upper_percentile: 99
+pre_opto: true
+dpi: 180

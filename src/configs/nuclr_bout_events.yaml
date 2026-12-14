@@ -1,0 +1,16 @@
+defaults:
+  - pretrain_3p5s_pilot
+  - _self_
+
+# Separate opt-in experiment; existing training configs remain spike-only.
+model:
+  use_bout_events: true
+data:
+  domain: behavior
+  bout_gap_s: 0.5
+output_root: results/experiments/nuclr_bout_events
+run_name: onset_offset_inputs
+
+# The existing NuCLR loss and window pairing are unchanged.
+# For later checkpoint adaptation: stage=finetune checkpoint=/path/to/checkpoint.pt
+# Temporal binning and model dimensions must match that checkpoint.

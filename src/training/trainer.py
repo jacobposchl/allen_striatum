@@ -20,7 +20,7 @@ from src.training.contrastive import NuCLRLoss
 from src.embeddings.export import export_embeddings
 from src.common.checkpoints import (
     build_model, checkpoint_identity, checkpoint_run_dir, load_checkpoint,
-    model_state, validate_initialization,
+    model_state, validate_initialization, initialize_model,
 )
 from src.common.logging import RunLog, StageTimer
 
@@ -82,7 +82,7 @@ class NuCLRTrainer:
         self.scaler = torch.amp.GradScaler("cuda", enabled=self.device.type == "cuda" and self.dtype == torch.float16)
         self.model = build_model(self.cfg).to(self.device)
         if self.initialization is not None:
-            self.model.load_state_dict(model_state(self.initialization), strict=True)
+            initialize_model(self.model, self.initialization)
             # Retain no optimizer or RNG state from the source experiment.
             self.initialization = None
         self.model.activation_checkpointing = bool(self.cfg.activation_checkpointing)
@@ -99,7 +99,12 @@ class NuCLRTrainer:
         if not self.keys:
             raise ValueError("The configured cohort selects no eligible Brainsets recordings")
         self.train_data = PairDataset(self.dataset, self.cfg.sampling, True,
-                                      max_open_sessions=self.cfg.get("max_open_sessions", 1))
+                                      include_firing_rates=bool(self.model.rate_compression_power or
+                                                               self.objective.negative_rate_bandwidth is not None),
+                                      max_open_sessions=self.cfg.get("max_open_sessions", 1),
+                                      anchor_weighting=(dict(threshold_hz=self.objective.low_rate_threshold_hz,
+                                                             weight=self.objective.low_rate_weight)
+                                                        if self.objective.low_rate_weight != 1 else None))
         if self.saved is not None:
             self.output_dir = checkpoint_run_dir(self.resume_path)
             self.restore()
@@ -136,6 +141,9 @@ class NuCLRTrainer:
 
     def validate_config(self):
         cfg = self.cfg
+        use_bout_events = bool(cfg.model.get("use_bout_events", False))
+        if use_bout_events != (cfg.data.get("bout_gap_s") is not None):
+            raise ValueError("Set model.use_bout_events=true and data.bout_gap_s together")
         if cfg.data.get("format") != "brainsets":
             raise ValueError("Training requires data.format=brainsets and a processed HDF5 data.root")
         for key in ("epochs", "batch_size", "cpu_threads", "export.batch_size", "attention_chunk_size"):
@@ -213,8 +221,12 @@ class NuCLRTrainer:
             transfer_s = timer.mark() if timer else None
             with torch.set_grad_enabled(training):
                 with self.autocast():
-                    first = self.model(batch["window_a"], batch["unit_mask_a"])
-                    second = self.model(batch["window_b"], batch["unit_mask_b"])
+                    first = self.model(batch["window_a"], batch["unit_mask_a"],
+                                       unit_rates_hz=batch.get('unit_rates_a') if self.model.rate_compression_power else None,
+                                       **({"bout_events": batch["bout_events_a"]} if self.model.use_bout_events else {}))
+                    second = self.model(batch["window_b"], batch["unit_mask_b"],
+                                        unit_rates_hz=batch.get('unit_rates_b') if self.model.rate_compression_power else None,
+                                        **({"bout_events": batch["bout_events_b"]} if self.model.use_bout_events else {}))
                 loss, metrics = self.objective(first, second, batch)
                 if not torch.isfinite(loss):
                     raise FloatingPointError(f"nonfinite loss at step {step}")

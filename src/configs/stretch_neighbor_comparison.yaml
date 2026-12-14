@@ -1,0 +1,17 @@
+source: results/experiments/trial_reconstruction/activity_only_trial_global_neighbors_cp_acb_50epochs
+output: ${source}/temporal_joint_similarity/fixed_residual_neighbor_comparison
+reference_session: '2024-12-12'
+reference_start_trial: 33
+reference_group: ${source}/temporal_joint_similarity/${reference_session}/example_group.csv
+device: cuda
+cpu_threads: 4
+decoder_batch_size: 4096
+seed: 97
+window_trials: 20
+window_step: 5
+minimum_valid_trials: 16
+minimum_valid_per_block: 3
+minimum_spikes: 2
+anchors_per_session: 20
+neighbors: 10
+random_repeats: 10

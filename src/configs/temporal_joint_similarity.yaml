@@ -1,0 +1,14 @@
+source: results/experiments/trial_reconstruction/activity_only_trial_global_neighbors_cp_acb_50epochs
+session: '2024-12-12'
+output: ${source}/temporal_joint_similarity/${session}
+cpu_threads: 4
+seed: 83
+window_trials: 20
+minimum_valid_trials: 16
+maximum_lag: 5
+minimum_spikes: 2
+rate_spline_knots: 6
+pair_batch_size: 16
+example_pairs: 3
+group_size: 6
+minimum_example_peak: 0.5

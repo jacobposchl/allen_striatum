@@ -1,0 +1,12 @@
+defaults:
+  - pretrain_new_sessions_cp_acb_20s_dropout50
+  - _self_
+
+epochs: 10
+loss:
+  # Gaussian distance in log2 Hz; one standard deviation spans a factor sqrt(2).
+  negative_rate_bandwidth: 0.5
+  negative_rate_floor: 0.05
+  negative_rate_min_hz: 0.1
+output_root: results/experiments/nuclr_rate_matched_negatives_cp_acb_20s_dropout50
+run_name: soft_rate_negatives_10epochs

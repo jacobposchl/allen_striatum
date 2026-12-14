@@ -1,0 +1,11 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/quarter_firing_rates
+regions: [CP, ACB]
+unit_filters: {}
+domain: behavior
+quarters: 4
+variance_ddof: 0
+figure:
+  width: 14
+  height: 10
+  dpi: 200

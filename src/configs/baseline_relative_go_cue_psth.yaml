@@ -1,0 +1,9 @@
+condition_source: results/experiments/pooled_go_cue_psth
+baseline_source: results/experiments/session_go_cue_psth
+output: results/experiments/baseline_relative_go_cue_psth
+unit_filters: {}
+baseline_window_s: [-2.0, -0.5]
+display_window_s: [-0.5, 5.0]
+baseline_pool: all_included_trials_once_per_unit
+normalization: subtract_baseline_hz
+color_percentiles: [5.0, 95.0]

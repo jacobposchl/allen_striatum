@@ -1,0 +1,38 @@
+identity_source: results/experiments/nuclr_all_recordings/2026-10-26/191424_042747/contrastive_only/region_umap
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/population_forecast/all_regions_fixed_nuclr_geometry_10epochs
+epochs: 10
+batch_size: 8
+cpu_threads: 4
+device: cuda
+seed: 0
+bin_size_s: 0.02
+model:
+  time_bins: 50
+  bins_per_latent: 5
+  dim: 128
+  heads: 4
+  dropout: 0.25
+  forecast_bins: 10
+  forecast_state_dim: 32
+sampling:
+  min_unit_fraction: 0.5
+split:
+  train_fraction: 0.6
+  probe_fraction: 0.2
+  gap_s: 1.2
+  blocks: 10
+optimizer:
+  learning_rate: 0.0003
+  weight_decay: 0.001
+  grad_clip: 1.0
+geometry:
+  weight: 0.1
+  margin: 0.1
+  min_harm_gap: 0.001
+  warmup_epochs: 1
+  chunk_size: 4
+evaluation:
+  stride_s: 1.2
+  forecast_prior_s: 0.2
+  state_groups: 24

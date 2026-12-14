@@ -1,0 +1,6 @@
+source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/dynamic_umap/dec10
+output: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/dynamic_umap/dec10/time_distance_matrix_last30min
+sample_step_s: 1.0
+dpi: 200
+last_behavior_minutes: 30
+color_max: 0.8236439824104309

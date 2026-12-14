@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 
 import torch
 from torch import nn
@@ -19,7 +20,8 @@ class NuCLROutput:
 
 
 class NuCLR(nn.Module):
-    def __init__(self, time_bins=500, bins_per_latent=10, dim=48, heads=4, dropout=0.25):
+    def __init__(self, time_bins=500, bins_per_latent=10, dim=48, heads=4, dropout=0.25,
+                 use_bout_events=False, rate_compression_power=0.0, rate_reference_hz=1.0):
         super().__init__()
 
         if min(time_bins, bins_per_latent, dim, heads) < 1:
@@ -36,6 +38,13 @@ class NuCLR(nn.Module):
         self.activation_checkpointing = False
         self.attention_chunk_size = None
         self.compact_temporal = False
+        self.use_bout_events = bool(use_bout_events)
+        if not math.isfinite(rate_compression_power) or not 0 <= rate_compression_power <= 1:
+            raise ValueError('rate_compression_power must be in [0, 1]')
+        if not math.isfinite(rate_reference_hz) or rate_reference_hz <= 0:
+            raise ValueError('rate_reference_hz must be positive and finite')
+        self.rate_compression_power = float(rate_compression_power)
+        self.rate_reference_hz = float(rate_reference_hz)
 
         self.read_in = nn.Linear(self.bins_per_latent, self.dim)
         self.position = nn.Parameter(torch.randn(self.n_latents, self.dim) * 0.02)
@@ -50,6 +59,10 @@ class NuCLR(nn.Module):
             nn.LayerNorm(self.dim), nn.Linear(self.dim, self.dim),
             nn.ReLU(), nn.Linear(self.dim, self.dim),
         )
+        if self.use_bout_events:
+            self.bout_read_in = nn.Linear(2 * self.bins_per_latent, self.dim, bias=False)
+            # Start a plain-checkpoint adaptation with unchanged spike features.
+            nn.init.zeros_(self.bout_read_in.weight)
 
     def _block(self, heads, dropout):
         return nn.TransformerEncoderLayer(
@@ -82,8 +95,8 @@ class NuCLR(nn.Module):
         restored[unit_mask] = real
         return restored
 
-    def forward(self, window, unit_mask=None) -> NuCLROutput:
-        """Encode [N,T] or padded [B,N,T] spike counts; True means a real unit."""
+    def forward(self, window, unit_mask=None, bout_events=None, unit_rates_hz=None) -> NuCLROutput:
+        """Encode spikes plus optional [2,T] / [B,2,T] onset/offset channels."""
 
         if window.ndim not in (2, 3) or window.shape[-1] != self.time_bins:
             raise ValueError(f"expected [N,{self.time_bins}] or [B,N,{self.time_bins}]")
@@ -91,11 +104,31 @@ class NuCLR(nn.Module):
             unit_mask = torch.ones(window.shape[:-1], dtype=torch.bool, device=window.device)
         if unit_mask.shape != window.shape[:-1] or unit_mask.dtype != torch.bool:
             raise ValueError("unit_mask must be boolean and match the window's unit dimensions")
+        if self.rate_compression_power:
+            if unit_rates_hz is None or unit_rates_hz.shape != unit_mask.shape:
+                raise ValueError('Rate-compressed NuCLR requires fixed unit_rates_hz matching unit dimensions')
+            if unit_rates_hz.device != window.device:
+                raise ValueError('Rates and spikes must be on the same device')
+            rates = unit_rates_hz.masked_fill(~unit_mask, 0).float()
+            if not torch.isfinite(rates).all() or (rates < 0).any():
+                raise ValueError('Real-unit firing rates must be finite and nonnegative')
+            scale = (rates / self.rate_reference_hz).clamp_min(1).pow(self.rate_compression_power)
+            window = window.float() / scale[..., None]
         
         batched = window.ndim == 3
+        if self.use_bout_events:
+            expected = (window.shape[0], 2, self.time_bins) if batched else (2, self.time_bins)
+            if bout_events is None or tuple(bout_events.shape) != expected:
+                raise ValueError(f"Bout-enabled NuCLR requires onset/offset channels of shape {expected}")
+            if bout_events.device != window.device:
+                raise ValueError("Spikes and bout channels must be on the same device")
+        elif bout_events is not None:
+            raise ValueError("This NuCLR model was configured without bout inputs")
 
         if not batched:
             window, unit_mask = window.unsqueeze(0), unit_mask.unsqueeze(0)
+            if bout_events is not None:
+                bout_events = bout_events.unsqueeze(0)
 
         batch_size, n_units, _ = window.shape
         if batch_size == 0 or not unit_mask.any(dim=1).all():
@@ -106,6 +139,10 @@ class NuCLR(nn.Module):
         latents = window.reshape(batch_size, n_units, self.n_latents, self.bins_per_latent)
 
         latents = self.read_in(torch.log1p(latents.float())) + self.position
+        if self.use_bout_events:
+            events = bout_events.float().reshape(batch_size, 2, self.n_latents, self.bins_per_latent)
+            events = events.permute(0, 2, 1, 3).reshape(batch_size, self.n_latents, -1)
+            latents = latents + self.bout_read_in(events)[:, None]
         latents = self._apply_temporal(self.temporal_before, latents, unit_mask)
         population = latents.permute(0, 2, 1, 3).flatten(0, 1)
 
@@ -128,11 +165,12 @@ class NuCLR(nn.Module):
             )
         return NuCLROutput(latents, embedding, projection, unit_mask)
 
-    def encode(self, window, unit_mask=None):
+    def encode(self, window, unit_mask=None, bout_events=None, unit_rates_hz=None):
         """Return pooled neuron embeddings (before the contrastive projector)."""
-        return self(window, unit_mask).embedding
+        event_inputs = {} if bout_events is None else {"bout_events": bout_events}
+        return self(window, unit_mask, unit_rates_hz=unit_rates_hz, **event_inputs).embedding
 
-    def forward_packed(self, bins, spax_seqlen):
+    def forward_packed(self, bins, spax_seqlen, bout_events=None, unit_rates_hz=None):
         """[sum(N),T] input, isolated by session/probe lengths.
 
         Uses portable padded PyTorch attention internally. Returns [sum(N),D].
@@ -147,7 +185,12 @@ class NuCLR(nn.Module):
             raise ValueError("spax_seqlen must sum to the number of units in bins")
         window = nn.utils.rnn.pad_sequence(bins.split(lengths), batch_first=True)
         mask = torch.arange(max(lengths), device=bins.device)[None] < torch.tensor(lengths, device=bins.device)[:, None]
-        return self.encode(window, mask)[mask]
+        event_inputs = {} if bout_events is None else {"bout_events": bout_events}
+        if unit_rates_hz is not None:
+            if unit_rates_hz.shape != (len(bins),):
+                raise ValueError('Packed rates must have one value per neuron')
+            unit_rates_hz = nn.utils.rnn.pad_sequence(unit_rates_hz.split(lengths), batch_first=True)
+        return self.encode(window, mask, unit_rates_hz=unit_rates_hz, **event_inputs)[mask]
 
     @classmethod
     def from_pretrained(cls, checkpoint, device="cpu"):

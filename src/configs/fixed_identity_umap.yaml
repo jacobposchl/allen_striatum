@@ -1,0 +1,9 @@
+source: results/experiments/population_forecast/all_regions_fixed_nuclr_geometry_10epochs
+output: results/experiments/population_forecast/all_regions_fixed_nuclr_geometry_10epochs/dynamic_umap
+cpu_threads: 4
+seed: 0
+exclude_session_dates: []
+umap:
+  neighbors: 30
+  min_dist: 0.1
+  metric: euclidean

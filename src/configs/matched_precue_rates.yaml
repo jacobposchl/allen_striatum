@@ -1,0 +1,6 @@
+source: results/experiments/precue_firing_distribution_minus3_minus1
+output: results/experiments/matched_precue_rates
+draws: 10000
+seed: 0
+density_bandwidth_hz: 1.0
+rate_tick_spacing_hz: 2.0

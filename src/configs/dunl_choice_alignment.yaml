@@ -1,0 +1,17 @@
+behavior: results/experiments/dunl_direction_behavior
+directions: results/experiments/dunl_shape_directions/vertical_directions
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/dunl_choice_alignment
+seed: 93
+bin_size_s: 0.05
+smoothing_s: 0.1
+template_window_s: [-1.0, 4.0]
+prediction_window_s: [0.0, 1.0]
+peak_window_s: [-0.4, 0.8]
+minimum_response_trials: 30
+cv_repeats: 5
+bootstrap_repeats: 2000
+signflip_repeats: 20000
+rate_floor_hz: 0.1
+example_units: [238, 239, 163]
+early_peak_units: [238, 239]

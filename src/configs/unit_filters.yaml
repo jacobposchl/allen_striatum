@@ -1,0 +1,6 @@
+# Default unit eligibility for new analyses; explicit overrides are analysis-specific.
+regions: [CP, ACB]
+sorting: [sua, mua]
+require_default_qc: true
+qc_field: default_qc_behavior
+require_drift_ptp: true

@@ -1,0 +1,12 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_onset_timing_clusters_5min
+reference: results/experiments/neuron_tuning_profile/745502_2024-12-10/pooled_bout_response_timing
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/condition_bout_response_change/first20_reference
+bin_size_s: 0.1
+baseline_start_s: -2.0
+baseline_stop_s: -0.5
+response_start_s: -0.5
+response_stop_s: 3.0
+rolling_trials: 5
+reference_trials: 20
+color_percentile: 99.0

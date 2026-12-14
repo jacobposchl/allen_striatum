@@ -1,0 +1,10 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_drift_ptp_default_qc_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_drift_ptp_default_qc_validation_100epochs/neuron_trial_projections
+unit_id: 132
+device: cuda
+cpu_threads: 4
+seed: 42
+umap_neighbors: 30
+umap_min_dist: 0.15
+umap_metric: cosine
+dpi: 180

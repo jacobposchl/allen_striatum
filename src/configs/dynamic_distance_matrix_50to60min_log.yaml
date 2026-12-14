@@ -1,0 +1,9 @@
+source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/dynamic_umap/dec10
+output: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/dynamic_umap/dec10/time_distance_matrix_50to60min_log
+sample_step_s: 1.0
+dpi: 200
+color_max: 0.8236439824104309
+recording_minutes:
+- 50
+- 60
+color_scale: log

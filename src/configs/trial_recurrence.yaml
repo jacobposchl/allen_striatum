@@ -1,0 +1,9 @@
+source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/dynamic_umap/dec10
+output: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/dynamic_umap/dec10/trial_recurrence_50to60min
+recording_minutes: [50, 60]
+maximum_lag_s: 20
+segment_s: 120
+phase_bins: 20
+phase_shift_repeats: 499
+bootstrap_repeats: 1000
+seed: 0

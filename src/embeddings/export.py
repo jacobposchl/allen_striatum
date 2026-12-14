@@ -43,6 +43,9 @@ def export_embeddings(model, dataset, keys, device, duration, bin_size, output,
     n_bins = int(round(duration / bin_size))
     if n_bins != model.time_bins:
         raise ValueError("Export window bin count differs from the checkpoint model")
+    use_bout_events = bool(getattr(model, "use_bout_events", False))
+    if use_bout_events != (dataset.options.get("bout_gap_s") is not None):
+        raise ValueError("Export data.bout_gap_s must be configured exactly when the model uses bout inputs")
     provenance = dict(provenance or {})
     for animal, recording in keys:
         session = dataset.load_session(animal, recording)
@@ -74,7 +77,15 @@ def export_embeddings(model, dataset, keys, device, duration, bin_size, output,
                     windows.append(dense_window(active, values, units, n_bins))
                 if not present.any():
                     continue
-                out = model(torch.from_numpy(np.stack(windows)).to(device))
+                event_inputs = {}
+                if model.rate_compression_power:
+                    event_inputs['unit_rates_hz'] = torch.as_tensor(
+                        session.firing_rates_hz, device=device, dtype=torch.float32)[None].expand(len(batch_starts), -1)
+                if use_bout_events:
+                    channels = np.stack([session.make_bout_view(float(start), duration, bin_size)
+                                         for start in batch_starts])
+                    event_inputs['bout_events'] = torch.from_numpy(channels).to(device)
+                out = model(torch.from_numpy(np.stack(windows)).to(device), **event_inputs)
                 pooled = out.embedding.float().cpu().numpy()
                 observations += present.sum(axis=0)
                 window_rows, unit_rows = np.nonzero(present)
@@ -153,6 +164,8 @@ def run(cfg):
     data_cfg = cfg.get("data")
     using_training_data = data_cfg is None
     data_cfg = OmegaConf.create(saved_cfg["data"]) if using_training_data else data_cfg
+    if model.use_bout_events and data_cfg.get('bout_gap_s') != saved_cfg['data'].get('bout_gap_s'):
+        raise ValueError('Export data.bout_gap_s must match the checkpoint bout definition')
     if cfg.get("data_root"):
         data_cfg = OmegaConf.create(OmegaConf.to_container(OmegaConf.create(data_cfg), resolve=True))
         data_cfg.root = str(resolve(cfg.data_root))

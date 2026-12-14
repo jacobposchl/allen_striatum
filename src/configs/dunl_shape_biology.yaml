@@ -1,0 +1,9 @@
+source: results/experiments/dunl_shape_states
+reconstructions: results/cache/dunl_shape_states/reconstructions.npz
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/dunl_shape_biology
+seed: 42
+minimum_trials_per_outcome: 5
+trial_block_size: 20
+permutations: 2000
+bootstrap_repeats: 2000

@@ -1,0 +1,12 @@
+source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10
+output: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10/neuron_geometry_recurrence
+neighbors: 10
+minimum_trial_gap_s: 120
+maximum_trial_gap_s: 600
+lag_match_bin_s: 60
+bootstrap_block_s: 120
+bootstrap_repeats: 2000
+seed: 0
+device: cuda
+batch_size: 16
+cpu_threads: 4

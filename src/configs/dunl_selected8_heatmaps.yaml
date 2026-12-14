@@ -1,0 +1,5 @@
+source: results/experiments/dunl_selected8
+reconstructions: results/cache/dunl_selected8/test_reconstructions.npz
+output: results/experiments/dunl_selected8/heatmaps
+examples: [304, 45, 735, 143, 544, 577]
+color_percentile: 99.5

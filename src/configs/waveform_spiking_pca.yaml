@@ -1,0 +1,24 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+cohort: results/experiments/precue_firing_distribution_minus3_minus1
+output: results/experiments/waveform_spiking_pca
+unit_filters: {}
+labels: [D1, D2]
+waveform_config: src/configs/cell_type_waveform_distributions.yaml
+window_s: [-3.0, -1.0]
+split_block_s: 30.0
+features:
+  trough_half_width_ms: {block: waveform, transform: log10, title: Trough half-width}
+  trough_to_peak_ms: {block: waveform, transform: log10, title: Trough-to-peak time}
+  peak_trough_signed_ratio: {block: waveform, transform: identity, title: Peak/trough ratio}
+  amplitude_uv: {block: waveform, transform: log10, title: Waveform amplitude}
+  precue_rate_hz: {block: spiking, transform: log10, title: Pre-cue rate}
+  precue_fano: {block: spiking, transform: log1p, title: Trial count variability}
+  isi_cv2: {block: spiking, transform: identity, title: Spike irregularity (CV2)}
+  short_isi_fraction: {block: spiking, transform: arcsin_sqrt, title: ISIs under 10 ms}
+pca_variance: 0.90
+cluster_counts: [1, 2, 3, 4, 5, 6]
+gmm_initializations: 10
+gmm_regularization: 0.0001
+stability_repeats: 100
+stability_fraction: 0.8
+seed: 0

@@ -1,0 +1,14 @@
+sessions:
+  - name: December 10
+    source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+  - name: March 31
+    source: results/experiments/trial_reconstruction/mar31_frozen_dec10_cell_type_transfer_100epochs
+output: results/experiments/trial_reconstruction/mar31_frozen_dec10_cell_type_transfer_100epochs/observed_outcome_comparison
+device: cuda
+cpu_threads: 4
+seed: 42
+bootstrap_samples: 5000
+bin_s: 0.1
+offset_window: [-0.5, 0.5]
+late_window: [1.5, 3.0]
+dpi: 180

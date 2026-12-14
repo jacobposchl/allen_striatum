@@ -1,0 +1,14 @@
+reference: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+data_run: results/experiments/trial_reconstruction/pooled_static_five_sessions_10epochs
+template_run: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/template_transfer_apr09
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/template_transfer_apr09/task_decoding
+source_session: '2024-12-10'
+target_session: '2025-04-09'
+folds: 5
+history_trials: 5
+ridge_alpha: 100
+bootstrap_block_trials: 20
+bootstrap_repeats: 1000
+seed: 2042
+cpu_threads: 4
+dpi: 170

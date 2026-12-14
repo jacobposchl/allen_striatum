@@ -1,0 +1,11 @@
+source: results/experiments/trial_reconstruction/activity_only_trial_global_neighbors_cp_acb_50epochs
+output: ${source}/latent_residualization/task_latent_predictor/behavior_sequence_tree
+seed: 83
+cpu_threads: 4
+shared_penalties: [1, 10, 100, 1000]
+neuron_penalties: [10, 100, 1000, 10000]
+minimum_context_trials: 10
+minimum_context_sessions: 4
+minimum_test_trials: 4
+split_repeats: 3
+neighbor_count: 15

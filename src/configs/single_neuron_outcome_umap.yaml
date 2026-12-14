@@ -1,0 +1,9 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/single_neuron_outcome_umap
+unit_id: 132
+device: cpu
+cpu_threads: 4
+seed: 42
+neighbors: 15
+min_dist: 0.15
+dpi: 180

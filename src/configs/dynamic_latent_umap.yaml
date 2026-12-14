@@ -1,0 +1,12 @@
+checkpoint: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/checkpoint.pt
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+output: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/dynamic_umap/dec10
+stride_s: 0.1
+batch_size: 16
+device: cuda
+cpu_threads: 4
+seed: 0
+umap:
+  neighbors: 30
+  min_dist: 0.1
+  metric: cosine

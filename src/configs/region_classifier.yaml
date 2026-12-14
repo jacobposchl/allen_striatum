@@ -1,0 +1,10 @@
+source: results/experiments/nuclr_all_recordings/2026-10-26/191424_042747/contrastive_only/region_umap
+output: results/experiments/nuclr_all_recordings/2026-10-26/191424_042747/contrastive_only/region_classifiers
+targets: [CP, ACB]
+folds: 5
+inner_folds: 3
+regularization: [0.01, 0.1, 1.0, 10.0]
+rbf_gamma: [scale, 0.01]
+probability_threshold: 0.5
+seed: 0
+cpu_threads: 4

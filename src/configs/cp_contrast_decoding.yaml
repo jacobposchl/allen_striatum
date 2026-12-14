@@ -1,0 +1,11 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/cell_type_decoding
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/cp_contrast_decoding
+seed: 42
+outer_folds: 5
+inner_folds: 3
+regularization: [0.001, 0.01, 0.1, 1.0]
+split_repeats: 10
+permutations: 499
+bootstrap_samples: 2000
+jobs: 8
+dpi: 180

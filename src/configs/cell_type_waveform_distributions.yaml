@@ -1,0 +1,37 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/cell_type_waveform_distributions
+regions: [CP, ACB]
+labels: [D1, D2]
+unit_filters: {}
+group_colors:
+  CP-D1: '#d17b31'
+  CP-D2: '#347eb8'
+  ACB-D1: '#9563b5'
+  ACB-D2: '#239b83'
+kde:
+  bandwidth_adjust: 1.25
+  grid_points: 2000
+  tail_bandwidths: 4.0
+figure:
+  width: 15.0
+  height: 10.0
+  dpi: 200
+# Source processing records declare return_scaled / return_in_uV = true.
+# Old slopes are template-voltage units per second; newer descriptions specify uV/s.
+feature_sources:
+  trough_half_width_ms:
+    - {column: half_width, scale: 1000.0}
+    - {column: trough_half_width, scale: 1000.0}
+  trough_to_peak_ms:
+    - {column: peak_to_valley, scale: 1000.0}
+    - {column: peak_to_trough_duration, scale: 1000.0}
+  peak_trough_signed_ratio:
+    - {column: peak_trough_ratio, scale: 1.0}
+    # Match the old implementation's peak AFTER the trough, not the main peak.
+    - {column: peak_after_to_trough_ratio, scale: -1.0}
+  repolarization_uv_per_ms:
+    - {column: repolarization_slope, scale: 0.001}
+  recovery_uv_per_ms:
+    - {column: recovery_slope, scale: 0.001}
+  amplitude_uv:
+    - {column: amplitude, scale: 1.0}

@@ -1,0 +1,5 @@
+source_results: results/experiments/choice_rate_ols
+output: results/experiments/choice_rate_ols/anatomy
+unit_filters: {}
+color_by_error_reduction: true
+dpi: 200

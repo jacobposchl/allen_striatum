@@ -1,0 +1,12 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_repulsion_validation_100epochs
+cluster_source: results/experiments/trial_reconstruction/dec10_learned_static_repulsion_validation_100epochs/cluster_method_sweep
+prediction_source: results/experiments/trial_reconstruction/dec10_learned_static_repulsion_validation_100epochs/joint_cluster_prediction_k2_k8
+output: results/experiments/trial_reconstruction/dec10_learned_static_repulsion_validation_100epochs/joint_cluster_prediction_k2_k8/variation_diagnostics
+clusters: [2, 3, 4, 5, 6, 7, 8]
+example_k: 8
+example_units: [159, 136, 132, 386]
+representative_quantiles: [0.1, 0.5, 0.9]
+device: cuda
+cpu_threads: 4
+heatmap_percentile: 99.5
+plot_dpi: 160

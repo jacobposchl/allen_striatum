@@ -1,0 +1,8 @@
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_timing_clusters_5min/behavior_rl
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_timing_clusters_5min/behavior_rl/outcome_next_choice
+history_trials: 10
+regularization_c: 1.0
+bootstrap_repeats: 300
+bootstrap_block_trials: 20
+seed: 27

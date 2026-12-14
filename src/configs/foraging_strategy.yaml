@@ -1,0 +1,23 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+cohort: results/cache/dunl_shape_states/units.csv
+cohort_config: results/experiments/dunl_shape_states/config.yaml
+output: results/experiments/foraging_strategy
+cache: results/cache/foraging_strategy
+toolkit_commit: 392c504406094b33407321b168173981b8af8291
+seed: 2411
+history_lags: 5
+block_trials: 40
+outer_folds: 5
+inner_folds: 2
+states: [1, 2, 3]
+hmm_restarts: 4
+hmm_max_iters: 500
+hmm_tolerance: 0.000001
+weight_prior_sigma: 2.0
+transition_prior_alpha: 1.1
+drift_knots: [0.25, 0.5, 0.75]
+generative_max_iters: 200
+generative_population: 8
+generative_tolerance: 0.0001
+bootstrap_repeats: 5000
+

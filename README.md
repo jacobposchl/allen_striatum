@@ -18,11 +18,48 @@ The current biological analysis directions and their connections are described i
 | `src/embeddings/` | Shared embedding readers, export, and UMAP views |
 | `src/experiments/` | Neighbors, clustering, transfer, responses, and neuron tuning; each family keeps its own settings and plots |
 | `src/common/` | Checkpoint compatibility, runtime helpers, shared analysis utilities, and plot styling |
-| `data/processed/{active,passive}/` | Self-contained Brainsets recording HDF5 files; ignored by version control |
+| `/home/jposchl/data/processed/allen_striatum/` | Current self-contained active Brainsets recording HDF5 files; outside the repository |
 | `results/nuclr/` | Preserved historical runs, checkpoints, embeddings, and plots |
 | `results/experiments/` | Outputs from the new workflows |
 
 ## Configuration and execution
+
+New analyses use the shared unit-eligibility defaults in
+[`src/configs/unit_filters.yaml`](src/configs/unit_filters.yaml): CP and ACB only, SUA and MUA,
+`default_qc_behavior == True`, and nonmissing `drift_ptp`. This checks drift availability,
+not its magnitude. `src.data.task.selected_units` applies these defaults;
+`src.data.unit_filters.unit_filter_mask` supports workflows that already have a
+unit table. An analysis can explicitly override them through a `unit_filters`
+mapping; `qc_field` selects the QC annotation and defaults to `default_qc_behavior`.
+`unit_filters.regions` overrides the shared anatomy selection; an explicit `null`
+disables that restriction. An analysis's separate `regions` setting further narrows
+the selection. Minimum firing rates remain separate analysis decisions.
+`Recording.units` remains the complete source table. Historical direct-reader
+scripts and saved results are not automatically migrated or recomputed.
+
+Run `venv/bin/python scripts/analyze_session_population_pca.py` for the separate
+PCA spaces configured in `src/configs/session_population_pca.yaml`. Each fit uses
+100 ms firing rates from each annotated trial start to end on all audited
+responding trials with complete coverage, with each unit centered and scaled
+by its across-bin SD. The final partial bin is discarded. All retained bins
+have equal weight, so longer trials contribute more observations. There is no
+time warping, equal-trial weighting, or extension to the end of a lick bout.
+There is no additional firing-rate cutoff; constant columns are excluded because
+they carry no PCA variance. CP/ACB is an explicit analysis-specific region filter.
+All conditions share each session's axes. Choice-bout annotations use the existing
+0.5 s interlick-gap definition; incomplete/shared bouts are not used for duration
+colors, but do not exclude otherwise eligible trials from PCA. Event markers
+appear only when they fall within retained trial bins. Plots are exploratory fits
+to all eligible responding trials, not held-out prediction results. Each session's
+four-panel plot shows actual trial paths near the 20th, 50th, and 80th percentiles
+of bout duration within each choice/outcome condition; no averaged or stretched
+trajectory is substituted. The overview shows one trial near each condition's
+median duration. Complete coordinates for every trial are saved with offsets
+that identify the variable-length sequences, all PCA components, and bin times.
+Outputs, resolved filters, selection audits, variance fractions, loadings, and
+cached coordinates are saved under `results/experiments/session_population_pca_trial_bounds/`.
+Earlier cue-window results remain in `results/experiments/session_population_pca/`
+as historical outputs; they are not inputs to the annotated-trial fits.
 
 Use the repository's `venv/bin/python`. Dependencies are listed in `requirements.txt`. Run the commands from the repository root; relative data/output paths also resolve there.
 
@@ -40,21 +77,32 @@ Analysis settings live in `src/experiments/<family>/configs/` and `src/glm/confi
 
 ## Export recordings and train
 
+The optional [lick-bout input extension](docs/NUCLR_BOUT_EVENTS.md) adds observed
+onset/offset channels to NuCLR. Its separate runner is
+`scripts/train_nuclr_bout_events.py`; existing presets remain spike-only.
+
 On your existing compute allocation:
 
 ```bash
-venv/bin/python preprocess/allen_striatum_active/pipeline.py export \
-  --raw-root /path/to/active/raw --output data/processed/active --workers 2
+python preprocess/allen_striatum_active/pipeline.py export \
+  --raw-root /home/jposchl/data/raw/dynamic_foraging_raw \
+  --output /home/jposchl/data/processed/allen_striatum --workers 2
 venv/bin/python run.py pretrain
 ```
 
-Preprocessing dependencies are declared in the exporter's Brainsets pipeline header. Export active recordings once with the current schema (2.1.0). Existing processed passive Brainsets recordings go in `data/processed/passive/`. The runtime reads these HDF5 files directly; there is no secondary preparation command, spike binary, or CSV/NumPy recording cache.
+Run preprocessing in an environment containing the pinned dependencies declared in the exporter's Brainsets pipeline header; the analysis-only `venv` need not contain them. Extract the checksum-verified `.tar` deliveries into their session directories before exporting. Export active recordings once with schema **3.0.0**. Existing processed passive Brainsets recordings go in `data/processed/passive/`. Runtime reads the HDF5 files directly; there is no secondary preparation command, spike binary, or CSV/NumPy recording cache. Archived schema 2.1.0 files remain readable.
 
-The exporter retains available source signals, trial labels, waveforms, electrodes, timing, and provenance. Missing signals stay explicitly unavailable. Source `default_qc` and separately recomputed pre-opto QC remain distinct. No lossy reduction is applied. Runtime analyses do not access the preserved source archive inside the file.
+The exporter writes scientific arrays directly, with lossless LZF compression and no embedded raw NWB archive. It retains all units and spikes, trial fields, annotations, waveform means/SDs, electrode geometry, stimulation-train parameters, and available measurements. Source `default_qc` and derived pre-opto QC remain distinct. Provenance records raw identity, package/code versions, per-array checksums, and explicit timing corrections. The supplied `all_tagged_units_stats.csv` remains a separate analysis table, referenced by checksum; it never filters the exported units.
+
+December 12/13 use the supplied combined `experiment1_recording` identities and preserve their acquisition gaps in `intervals/recording`. Their reversed optotagging bounds are replaced using observed stimulation onset and neural coverage end. Neural coverage never expands to fit cameras or LFP. Camera streams with unresolved timing coverage remain stored but unavailable; backward jumps disable only affected domain views. LFP with an unaligned clock is represented by unavailable metadata rather than reconstructed. Valid partial signals retain explicit coverage intervals. No raw timestamps are shifted. Early outcome times are preserved and flagged; default task eligibility excludes flagged trials.
+
+Source cue/reward columns are mapped to the existing analysis names (`goCue_start_time`, `rewarded_historyL`, `rewarded_historyR`) after checking reward consistency. Every export verifies copied arrays against raw Zarr, canonical spikes/events/trials, domain views, and runtime loading before publishing the `.h5`. `export_report.csv` records results. To repeat the independent checks, run `python preprocess/allen_striatum_active/pipeline.py validate --output /home/jposchl/data/processed/allen_striatum`; this requires the extracted raw sources at their recorded paths. Routine analysis needs only the `.h5` files.
 
 Continuous signals have separate `baseline`, `behavior`, `optotagging`, and `pre_opto` views under `signal_domains`, with domain-specific availability and timestamp quality metadata. `Recording.signal(name, domain="behavior")` returns matching measurements and timestamps on the original source clock; `signal_quality` exposes defects even for unavailable domains. The default `full` view preserves the complete signal and rejects invalid timestamps. Same-file HDF5 virtual datasets avoid duplicating measurements and remain portable when a recording file is moved. A timestamp reversal marks every domain intersecting its time span unavailable; unassignable timestamps or mismatched array lengths remain conservatively unavailable. Behavioral task analyses explicitly read the behavior view.
 
 Selection happens when opening a recording. Active options include `data.domain=pre_opto`, `data.buffer_s`, `data.qc=none|default|pre_opto`, tip-site, sorting, and region filters. Passive defaults use declared prestimulus intervals, exclude stimulation, and preserve gaps. Embedding exports include physiology features calculated over the selected intervals. CSV/NPZ files under results remain derived analysis artifacts, never substitutes for source recordings.
+
+The new annotated-session pilot uses `venv/bin/python run.py pretrain --config pretrain_new_sessions_pilot`: ten epochs from scratch, behavior-only 3.5-second windows, 20-ms bins, 128-dimensional embeddings, and SUA/MUA units with non-missing `drift_ptp`, without default QC or region filtering. The optional `data.require_drift_ptp` selection checks availability, not drift magnitude. After training, run `venv/bin/python scripts/analyze_nuclr_identity_pilot.py /path/to/ckpt/epoch_0010.pt`. It compares the initial and trained encoders on 128 evenly spaced windows per session, saves neuron-mean embeddings and UMAP figures, and measures animal/session neighbor agreement in the original embedding space. Animal agreement is also measured with same-session neighbors excluded. These are descriptive training-cohort diagnostics, not held-out generalization results.
 
 For workstation use, transfer the processed HDF5 directories and any checkpoints/results you need. Set `data.root` for training/export, or `recording_root` for recording-based analyses. Recording IDs use `animal/session/recording`; `NUCLR_ACTIVE_H5_ROOT` and `NUCLR_PASSIVE_H5_ROOT` supply default roots for ID-based access. Raw inputs are needed only to regenerate active exports.
 
@@ -66,6 +114,300 @@ venv/bin/python run.py finetune checkpoint="$PASSIVE_CHECKPOINT"
 ```
 
 Fine-tuning initializes model weights and starts a fresh optimizer/run on the active cohort. Use `resume=/absolute/path/to/checkpoint.pt` to continue an interrupted run instead. Model dimensions and temporal settings must match the source checkpoint; select `model=nuclr_48` when adapting an existing 48-dimensional model. A 48-dimensional checkpoint cannot initialize a 128-dimensional model directly.
+
+### Static identity and dynamic population forecasting
+
+For **trial reconstruction with fixed session identities and state geometry**, run:
+
+```bash
+venv/bin/python scripts/train_trial_reconstruction.py
+```
+
+`src/configs/trial_reconstruction_geometry.yaml` controls this separate experiment.
+It averages the existing checkpoint's NuCLR neuron embeddings over uniformly sampled
+one-second behavioral windows and freezes one vector per unit. A new encoder uses
+those identity vectors and the complete cue −1 to +1 s activity to produce one 32D
+state per trial. A decoder reconstructs 20-ms spike counts using only the fixed
+identity and dynamic state. All eligible trials in the same four CP/ACB SUA/MUA
+sessions are fitted; this is an autoencoder, not a held-out forecasting experiment.
+After one warm-up epoch, a detached state-substitution cost ranks dynamic distances:
+states that preserve reconstruction should be closer than states that worsen it.
+The saved `training.csv` reports geometry activation, triplet counts, and ranking
+accuracy; the checkpoint also records a verified gradient into the state encoder.
+Outputs include frozen identities, trial latents, reconstruction controls, and PNG
+diagnostics under `results/experiments/trial_reconstruction/`. Use a new `output=...`
+for another run. The original forecasting baseline below omits this auxiliary;
+the separate forecasting geometry configuration now adds it using future targets.
+
+For the extension with an **8D neuron-by-trial state and a 32D population state**:
+
+```bash
+venv/bin/python scripts/train_local_trial_reconstruction.py
+```
+
+`src/configs/local_trial_reconstruction.yaml` points to the completed reconstruction
+run whose exact trial counts and frozen identities are reused. The local encoder
+retains each neuron's temporal features before cross-neuron attention and conditions
+them on neuron identity and population state. Both codes enter reconstruction. The
+population and same-neuron local geometries have separate detached substitution-harm
+objectives, enabled after epoch one. Same-session batches ensure local comparisons
+refer to the same recorded neuron; all four sessions contribute every epoch.
+No extra penalty forces population usage. Evaluation saves both types of latents,
+compares reconstruction with the prior model, and substitutes mean or other-trial
+codes to measure each pathway's contribution. Population controls also recompute
+the local code's context conditioning. Outputs are saved in a separate run directory;
+the original checkpoint and results are retained as the comparison baseline.
+
+The next experiment replaces trial-varying local codes with **one learned static
+8D response code per neuron**:
+
+```bash
+venv/bin/python scripts/train_static_neuron_reconstruction.py
+```
+
+`src/configs/static_neuron_reconstruction.yaml` reuses the same prepared data and
+fixed NuCLR identities. Each learned code is shared across every trial for that
+recorded neuron. Identity and code set a baseline response and modulate population
+features; only population state can change the reconstruction across trials.
+Separate substitution-harm objectives shape population state and the derived
+neuron-specific response coordinates. The latter are computed from static codes
+and population state, with no local-activity shortcut. Checkpoints include the
+neuron-to-code mapping, and exports include static codes, population latents, and
+derived response latents. Evaluation compares both previous models and tests
+population mean/swap controls and static-code substitutions.
+
+To test whether that frozen population state retains trial-specific response
+information that its trained decoder does not use:
+
+```bash
+venv/bin/python scripts/analyze_latent_information.py
+```
+
+`src/configs/latent_information.yaml` configures linear and nonlinear per-neuron
+readouts, including PCA-whitened features to inspect small-variance directions.
+The analysis separates trial mean rate, temporal shape, and spike-time centroid;
+controls use population rate, recording time, population temporal profiles, and
+the preceding model's neuron-local codes. Five outer and three inner readout folds
+select regularization, and shuffled trial alignments calibrate fitting effects.
+The neural encoder remains frozen and was fitted to all these trials, so these
+are descriptive reconstruction diagnostics rather than held-out encoder tests.
+Fitted-trial results, readout-fold results, per-neuron tables, and PNG figures are
+saved separately under `results/experiments/trial_reconstruction/`.
+
+`scripts/train_population_forecast.py` adapts the population forecasting model from
+`nuclr-neuron-matching`: a 128-dimensional per-neuron identity projection from an
+earlier window and a shared 32-dimensional state from the current population
+predict future spike counts. Training combines the existing symmetric NuCLR loss
+with exact Poisson NLL. The default ten-epoch shared model uses a **one-second
+context, 20-ms bins, 100-ms temporal tokens, and a 200-ms forecast**.
+
+```bash
+venv/bin/python scripts/train_population_forecast.py
+venv/bin/python scripts/train_population_forecast.py --evaluate-only \
+  results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs
+```
+
+Settings are in `src/configs/population_forecast_all_sessions.yaml`; `key=value`
+overrides are supported. Use a new `output=...` for each training run. Every HDF5
+recording under `recording_root` is inventoried. Single units **and multi-units**
+with confirmed CP/ACB labels are included; noise and unknown anatomy are excluded.
+April 8, 2025 is explicitly excluded. The current eligible cohort contains 1,134
+units from December 10, March 31, April 2, and April 9. `recordings.csv` records
+inclusion and exclusion reasons, including missing anatomy for December 18.
+
+To train the same forecasting architecture with **functional population-state geometry**:
+
+```bash
+venv/bin/python scripts/train_population_forecast.py --config src/configs/population_forecast_geometry.yaml
+venv/bin/python scripts/analyze_forecast_geometry.py
+venv/bin/python scripts/plot_forecast_geometry_umaps.py
+venv/bin/python scripts/compare_forecast_neighbors.py
+```
+
+This fresh ten-epoch run retains one-second NuCLR neuron embeddings and a 32D
+population state, with no neuron-local latent branch. Epoch 1 warms up the forecast;
+epochs 2–10 add a weight-0.1 ranking loss on dynamic-state distances. Detached
+scores measure the increase in future Poisson NLL when replacing only the
+population state, keeping query identities and future targets fixed. Lower-harm
+substitutes should be nearer in Euclidean distance. Training verifies the exact
+baseline cohort and records a nonzero geometry gradient into the state encoder.
+The audit compares both checkpoints on identical held-out windows. New continuous,
+valid-trial-only, and pooled/per-session cue UMAPs use Euclidean distance and are
+saved under `all_sessions_sua_mua_1s_200ms_geometry_10epochs/`; the baseline remains
+unchanged. Geometry comparisons are within recordings, as are training batches.
+
+The neighbor comparison uses identical valid cue-centered trials from both models,
+with neighbors restricted to the same recording. It measures choice, outcome, and
+four-way label agreement relative to each query's eligible-pool chance, using both
+Euclidean and cosine distances on the original 64D states. Settings in
+`src/configs/forecast_neighbor_comparison.yaml` specify neighbor counts, temporal
+exclusions, and paired query-block bootstrap intervals. Outputs under the new run's
+`neighbor_comparison/` include session results, equal-session summaries, paired
+model differences, time-only controls, circular-shift controls, and PNG figures.
+These are descriptive all-trial analyses; bootstrap intervals condition on the
+observed recordings and reference neighborhoods.
+
+Each recording is divided into ten chronological blocks, each split 60/20/20 for
+encoder training, linear-readout fitting, and testing. Ten-second gaps separate
+all adjacent partitions, including boundaries between blocks. A complete context
+and forecast must stay in one segment; identity references precede their context
+and use training activity only. Behavior labels never enter encoder training.
+The finer block layout was chosen before fitting to ensure both choice classes
+occur in each session's readout and test partitions. Training batches remain
+within recordings and are shuffled across the cohort; each epoch samples the full
+retained training period at one-context strides, so longer recordings contribute
+more examples. All runs start from scratch in float32.
+
+Outputs include the final checkpoint and resolved config, cohort inventory,
+training metrics, and per-recording unit/trial/split audits, features, predictions,
+forecast controls, and PNG figures under `recordings/<id>/`. Readouts and their
+scalers are fitted separately per recording; root-level summaries weight sessions
+equally. Choice windows use the shared task audit and end causally relative to the
+matched choice lick. Controls include untrained dynamics, firing rates, trial
+history/time, and shifted dynamic states. The short-context forecast also includes
+a rate estimate shrunk toward each neuron's training mean using a configurable
+200-ms prior. No test activity enters that prior.
+
+Readout confidence intervals resample complete held-out temporal segments.
+Circular label shifts remain exploratory, without multiplicity correction.
+This tests held-out times in training sessions, not unseen-session or animal
+transfer. Four sessions from two animals are not four independent animals.
+Evaluation checks the saved cohort and source identities. The earlier single-unit,
+single-session configuration and checkpoint remain usable via
+`--config src/configs/population_forecast_pilot.yaml` and `--evaluate-only`.
+
+`venv/bin/python scripts/plot_dynamic_latent_umap.py` makes the December 10 dynamic
+state UMAP from this checkpoint. Settings are in `src/configs/dynamic_latent_umap.yaml`.
+It samples one-second contexts every 100 ms throughout the behavioral period and
+fits one cosine UMAP on the raw 32-dimensional states. The same coordinates are
+colored by relative behavioral time, trial choice, and reward outcome. Trial
+colors cover go cue through trial end; waiting is background, and invalid or
+no-response trials are labeled separately. These are retrospective whole-trial
+labels, not instantaneous choice/reward events. PNG figures, reusable coordinates,
+and cached states are saved under the run's `dynamic_umap/dec10/` directory.
+Pass `--refine-from <saved-umap-directory>` to the same script to color that map
+by mean firing rate across the selected units and fit a new UMAP using only valid
+choice/outcome trial windows. Results go in `rate_and_trial_only/`: the rate map
+keeps the original coordinates, while the choice and reward panels share the new
+filtered fit. Rates use the same preceding context as the dynamic state, in Hz per
+unit, including silent units. Background and invalid/no-response windows are
+removed before fitting the trial-only map.
+
+`venv/bin/python scripts/analyze_cue_trial_latents.py` creates one December 10 point
+per valid trial from the second before and second after its cue. It concatenates
+the two 32D dynamic states, preserving their temporal order, and bins the original
+spikes exactly relative to the cue. Settings are in `src/configs/cue_trial_latents.yaml`.
+One label-free UMAP of all valid 64D trial vectors is colored by choice, reward,
+and the four joint labels. Logistic probes use the original features, with scaling
+and fitting restricted to the saved `probe` time segments and scoring restricted
+to `test` segments. A complete two-second window must lie within its assigned
+segment. Controls use matched untrained states and time/previous-trial history.
+Outputs include saved readouts, features, class counts, predictions, confusion
+matrices, block-bootstrap intervals, and PNG figures. Post-cue activity includes
+the choice and outcome; this is observed-behavior decoding. Four-way classification
+does not by itself establish a statistical interaction between choice and reward.
+
+`venv/bin/python scripts/plot_pooled_cue_trial_umap.py` pools the same cue-centered
+64D trial states across all eligible recordings in the shared checkpoint. Settings
+are in `src/configs/pooled_cue_trial_umap.yaml`. It verifies source and unit identities,
+uses confirmed CP/ACB single and multi-units, excludes April 8, and includes April 9.
+One label-free cosine UMAP is fitted jointly to all trials, with no session
+centering or subsampling. Three panels share coordinates and show choice, reward,
+and the four joint labels. Outputs under `cue_trial_latents/all_sessions/` include
+PNG figures, coordinates with unique recording/trial keys, a session summary,
+and cached 64D states. These descriptive maps include encoder-training trials;
+session and animal differences can also contribute to the pooled geometry.
+
+Add `--color-by-identity` to the pooled-UMAP command to recolor the saved
+coordinates by recording session and animal without extracting states or refitting
+UMAP. This also saves session counts on either side of the largest horizontal
+gap in the displayed map; those groups are descriptive map regions, not choice
+labels or a fitted clustering model.
+
+Use `--rate-and-anatomy` after the identity recoloring to color the same pooled
+coordinates by firing rate and compare CP/ACB composition. Rates count original
+spikes in each trial’s two-second cue window and divide by duration and the
+number of selected units, including silent units and SUA/MUA. Results under
+`rate_anatomy/` include the rate-colored map, session comparison figure, regional
+counts stratified by sorting type, regional rates, and labeled coordinates.
+Anatomy summaries assign sessions to their majority map group and count each
+recorded unit once; firing-rate group summaries use actual trial positions.
+These are descriptive checks across four sessions, not causal explanations of
+the embedding geometry.
+
+`venv/bin/python scripts/analyze_cue_geometry.py` investigates apparent holes in
+the saved December 10 trial UMAP. `src/configs/cue_geometry.yaml` specifies the
+cached trial/continuous states, rate table, projection variants, and reference
+replicates. Outputs under `cue_trial_latents/dec10/geometry_diagnostics/` include
+seed/parameter sensitivity, pre/post PCA and UMAP comparisons, time/rate/lick
+colorings, and Vietoris–Rips H1 persistence in original normalized-state distance.
+Gaussian and independently shuffled-PC references assess the longest persistence
+interval; these are exploratory reference models, not biological significance
+tests. A separate balanced cue-to-next-cue analysis samples 20 continuous states
+per eligible trial and separates trial-mean, shared-phase, and residual variance.
+It preserves the original 32D states and does not force trajectories to close.
+
+The topology packages for this analysis were installed outside the project
+environment; recreate them if the temporary directory has been removed:
+
+```bash
+venv/bin/python -m pip install --target /tmp/allen_striatum_topology --no-deps ripser==0.6.15 persim==0.4.1 deprecated hopcroftkarp wrapt
+```
+
+`venv/bin/python scripts/plot_cue_reward_colors.py` reuses those exact trial UMAP
+coordinates and writes two PNG panels plus a labeled coordinate table under
+`reward_colors/`. History is the reward count in the preceding ten original
+trials, excluding the current trial. All ten must have valid choice/outcome
+records; incomplete histories and histories containing invalid/no-response trials
+are gray. The prediction-error proxy is current reward (0/1) minus that past-ten
+reward fraction; its absolute value highlights large deviations. This estimates
+neither subjective expectation nor a fitted learning model. Separate panels show
+the recorded left, right, and chosen-spout reward probabilities. Because the task
+uses baiting, programmed probability need not equal current reward availability.
+
+`venv/bin/python scripts/probe_cue_reward_latents.py` fits ridge-regression probes
+for all six reward-color targets using saved original trial features. Settings
+are in `src/configs/cue_reward_probes.yaml`. Scaling and penalty selection use
+only the probe-fit partition, with leave-one-temporal-segment-out validation;
+the test partition is used only for evaluation. Missing histories are excluded
+per target. Controls use untrained states, time/previous-trial history, and the
+fit-set target mean. Outputs under `reward_colors/linear_probes/` include R²,
+MAE, RMSE, paired test-segment bootstrap intervals, predictions, fitted models,
+regularization scores, and PNG figures. Intervals are pointwise and conditional
+on fitted readouts; overlapping histories and task blocks remain temporally
+dependent. Reward count and fraction have identical R² because they differ only
+by scale. These are continuous regressions, not classification accuracies.
+
+`venv/bin/python scripts/analyze_cue_reward_neighbors.py` measures local grouping
+for previous-ten reward count and left/right/chosen-spout probabilities. Settings
+are in `src/configs/cue_reward_neighbors.yaml`; results go under
+`reward_colors/nearest_neighbors/`. It uses cosine neighbors in the original
+64D states, Euclidean neighbors in the saved UMAP, and untrained/time controls.
+The primary setting is 10 neighbors, with 5/20/30-neighbor sensitivity checks.
+Probability agreement requires an exact match; reward counts primarily match
+within one reward, with exact-count results also saved. Enrichment divides mean
+neighbor agreement by the expected agreement from uniformly sampled eligible
+references, so chance is 1. Self-neighbors are always excluded; a separate check
+excludes neighbors within ten original trials. Full-cohort and test-query /
+probe-reference results are separate; the UMAP remains descriptive because it
+was fit on all trials. Outputs include per-label summaries and exact neighbor
+identities. Query-block bootstrap intervals describe sampling uncertainty;
+circular label shifts preserve runs in target-valid trial order and provide an
+exploratory temporal null, with BH correction across primary-k comparisons.
+
+To apply the identical neighbor analysis to choice, reward outcome, and the four
+choice–reward combinations, run:
+
+```bash
+venv/bin/python scripts/analyze_cue_reward_neighbors.py --config src/configs/cue_choice_reward_neighbors.yaml
+```
+
+These categorical targets use exact matches and the original saved 523-trial
+cohort. Results are saved separately under `choice_reward_neighbors/`, including
+named per-class summaries. The held-out analysis uses 88 test queries and 89
+probe-fit reference trials. Temporal-shift p-values are corrected across the 48
+primary-k comparisons in this run; joint-label enrichment does not establish a
+statistical interaction between choice and reward.
 
 ### Sequential training pipeline
 
@@ -233,4 +575,106 @@ Historical configs still describe their original locations. For a new export fro
 
 New embedding manifests retain the complete window schedule, including silent windows and gaps between eligible intervals. Analyses that align embeddings with recording time require these new exports. Historical embeddings remain usable for analyses that need only the saved vectors and metadata.
 
-Active preprocessing and validation ran on CPU job `9409497`: all 48 recordings across 23 sessions and four animals were regenerated with schema 2.1.0 in `/vast/projects/dyer1/lab/shared/neural_data/allen_striatum/processed`. The local `data/processed/active` link points there. All files passed source-array checksum, canonical spike/event/trial, domain-view, and repository unit/trial loading checks. A December 10 training window and behavior-speed binning also passed. April 9's 63 affected tracking signals are usable during behavior and pre-opto; their four backward timestamp jumps remain documented in the unavailable optotagging and full-recording views. Domain-boundary, empty/missing-domain, and file-relocation checks passed. Full training and analysis workflows have not been run as part of this validation.
+The earlier schema 2.1.0 preprocessing run covered 48 recordings across 23 sessions and four animals. Its raw data and processed files are now preserved under `/home/jposchl/data/archive/allen_striatum_2026-11-06/`. The current raw delivery at `/home/jposchl/data/raw/dynamic_foraging_raw/` contains 11 annotated recordings across four animals. The interval audit is in `results/data_audit/2026-11-06/`. Historical results refer to the earlier exports and annotations; replacing an active file does not update those results.
+
+## Pooled static neuron and trial reconstruction
+
+```bash
+venv/bin/python scripts/train_pooled_trial_reconstruction.py
+```
+
+The preset in `src/configs/pooled_trial_reconstruction.yaml` fits December 10, December 18, March 31, April 2, and April 9 for ten epochs. It selects CP/ACB SUA and MUA units, retaining December 18's missing-anatomy units. Initialization uses the existing bout-conditioned NuCLR checkpoint, whose earlier pretraining included six recordings; this reconstruction run uses only the five listed recordings.
+
+One shared encoder supplies pooled static neuron features and temporally ordered population features for the trial latent. There are no neuron lookup parameters or neuron-specific trial codes. Pooled features are refreshed once per epoch under that epoch's masks; the shared static readout receives reconstruction and neuron-geometry gradients, while the backbone receives reconstruction, trial-geometry, and NuCLR gradients. Evaluation refreshes pooling with current weights and fixed diagnostic masks, using the same static code across every trial of a neuron.
+
+Targets are unsmoothed 100-ms firing changes from a −2 to −0.5 s baseline, in a −0.5 to +3 s bout-onset window, divided by a fixed neuron scale. Both geometry losses rank detached masked-reconstruction substitution costs. Every eligible trial is used each epoch; diagnostics concern familiar trials, not held-out-trial generalization. The saved configuration records normalization, baseline regularization, masking, selection, and sampling details.
+
+Outputs under `results/experiments/trial_reconstruction/pooled_static_five_sessions_10epochs/` include the final model and optimizer checkpoint, `training_history.csv`, `loss_curves.png`, per-epoch neuron/trial embeddings and metrics, and reconstruction PNGs for every recording and epoch. Open `index.html` to compare the figures. For another run, supply a new `output=...` path; the runner refuses to overwrite an existing run.
+
+To continue this run to 30 total epochs, use `venv/bin/python scripts/train_pooled_trial_reconstruction.py --resume --config results/experiments/trial_reconstruction/pooled_static_five_sessions_10epochs/config.yaml epochs=30`. Resume restores model and optimizer state, reuses the prepared trial data and fixed diagnostic masks, preserves the starting checkpoint, and appends epochs in the same output folder. Only the total epoch target may change. New checkpoints also save PyTorch RNG state; older checkpoints resume with fresh dropout randomness.
+
+### December 10 with learned neuron identities
+
+`venv/bin/python scripts/train_learned_neuron_trials.py` uses `src/configs/learned_neuron_dec10.yaml` to train a fresh encoder and one learned static 128D embedding per December 10 neuron for 30 epochs. It reuses only that recording's prepared spike windows and normalization, without loading pretrained model weights. The identity contrastive objective and pooled static features are removed; masked reconstruction and both neuron/trial substitution-geometry objectives remain. New neurons require fitting embeddings.
+
+Results are written to `results/experiments/trial_reconstruction/dec10_learned_static_fresh_30epochs/`, including every-epoch reconstruction figures, embeddings, loss history, latest and best-diagnostic checkpoints, and `index.html`. Diagnostics use the original fixed masks and all eligible trials. The infrequent-response group contains the top quartile of neurons by the fraction of spikes concentrated in their most active 10% of trials. `--smoke output=/tmp/dec10_smoke` runs one small real-data step; `--resume --config <run>/config.yaml epochs=<total>` continues a completed nonsmoke checkpoint, preserving neuron identity order and optimizer state.
+
+For a fresh run with distributed held-out trials, use `venv/bin/python scripts/train_learned_neuron_trials.py --config src/configs/learned_neuron_dec10_validation.yaml`. This preset runs 100 epochs and holds out approximately 15% of eligible trials in one short contiguous block per equal-duration recording segment (ten segments). Candidate splits are balanced by choice/outcome counts without using neural responses. Any training baseline/response window overlapping a held-out window is purged.
+
+Baseline priors are recomputed from raw training baseline counts; neuron scales, reference mean responses, condition weights, and infrequent-response membership also use training trials only. Held-out trials supply their observed baseline, visible response bins, population activity, and bout events at inference. They never enter optimizer updates. The latest checkpoint and the checkpoint with the lowest validation MSE are saved separately. This tests reconstruction on new trials from known neurons within the same recording; validation also selects the checkpoint and is not an untouched test set.
+
+Results under `results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/` include a split timeline/CSV, training-versus-validation loss curves, and held-out reconstruction figures every epoch. Display averaging stays within each held-out time block; numerical metrics use unsmoothed bins. The same runner supports resuming this run from its saved config while preserving the split and training-derived normalization.
+
+`venv/bin/python scripts/plot_reconstruction_latent_maps.py` maps the best validation checkpoint's static neuron codes, trial codes, combined decoder hidden representations, and decoded response curves. It reuses saved fixed-mask trial embeddings without retraining. PCA and UMAP fit training-trial points only; large pair maps fit UMAP on a seeded sample of 100 training trials per neuron and transform the remaining points. Static maps show neuron metadata and training-derived task rate contrasts; trial and pair maps show choice, outcome, time, and split membership. PNGs, coordinate CSVs, projection variance, and a gallery are saved to the run's `latent_maps/` directory. Configuration is in `src/configs/reconstruction_latent_maps.yaml`.
+
+### Reconstruction with frozen session-averaged NuCLR identities
+
+`venv/bin/python scripts/train_frozen_nuclr_reconstruction.py` uses
+`src/configs/frozen_nuclr_reconstruction.yaml` for 50 epochs across the 11 current
+recordings. It retains CP/ACB SUA/MUA units with non-missing `drift_ptp`, without
+`default_qc`. The fixed 20-second CP/ACB NuCLR checkpoint supplies one identity
+per neuron: the arithmetic mean of every complete, non-overlapping eligible
+behavior window, including silent windows. These features are exported once,
+layer-normalized without learned parameters, and never updated during training.
+
+One freshly initialized, bout-aware trial encoder and one decoder are shared
+across recordings. The response target and masking follow the older reconstruction
+experiment: baseline-relative 100-ms rates from −0.5 to +3 s around bout onset,
+with 35% masking in 200-ms blocks. Every eligible trial appears once per epoch.
+Each optimizer step combines at least two sessions, and trial substitution costs
+compare donors across those sessions while preserving each recipient's neuron
+features and targets. The shared trial-ranking objective has weight 0.1 after
+one warmup epoch. There is no trainable neuron lookup, session-specific network,
+or neuron-geometry objective on the frozen codes.
+
+The run writes checkpoints, fixed-mask reconstruction figures, and a local
+`index.html` gallery under
+`results/experiments/trial_reconstruction/frozen_nuclr_cp_acb_shared_50epochs/`.
+These are familiar-trial diagnostics with full-session identity context, not
+held-out generalization. Shared training does not guarantee session invariance.
+After training, run
+`venv/bin/python scripts/analyze_frozen_nuclr_reconstruction.py <run-directory>`
+to inspect trial latents by session/animal/task and cross-session substitution
+geometry. `--smoke output=/tmp/<new-directory>` performs two real-data mixed
+steps; `--resume --config <run-directory>/config.yaml epochs=<total>` restores
+the optimizer and random states and continues to the requested total epochs.
+The resume command also permits `evaluation_every=5` to change diagnostic frequency
+without changing the training objective. Each diagnostic epoch saves cosine
+15-neighbor agreement for session, animal, outcome, and choice, with self-neighbors
+excluded and random-label expectations. `neighbor_agreement_over_epochs.png`
+and `neighbor_label_agreement.csv` track the same fixed-mask trials across epochs;
+`session_neighbor_agreement.csv` reports the individual sessions. Final UMAP
+analyses are saved in epoch-specific subdirectories to preserve earlier views.
+
+### Fine-tuning session-averaged NuCLR for reconstruction
+
+`venv/bin/python scripts/train_finetuned_nuclr_reconstruction.py` uses
+`src/configs/finetuned_nuclr_reconstruction.yaml` to train a fresh reconstruction
+model for 50 epochs. The shared trial encoder and decoder are randomly initialized
+with seed 17, and both AdamW optimizers start empty. No reconstruction checkpoint
+is loaded. Only the neuron encoder starts pretrained, from the original 10-epoch
+CP/ACB NuCLR checkpoint. Its learning rate is 1e-5, versus 1e-4 for reconstruction.
+Both trial- and neuron-substitution geometry have weight 0.1 and use cross-session
+donors from the first epoch. Neuron swaps retain each recipient's trial state and
+response normalization. Results are saved under
+`results/experiments/trial_reconstruction/fresh_reconstruction_finetuned_nuclr_cp_acb_50epochs/`.
+The epoch-zero checkpoint records the random weights and empty optimizer states.
+
+All 2,249 complete 20-second windows contribute to session means, including silent
+windows. NuCLR stays fixed while reconstruction trains through an epoch; gradients
+to its raw session means accumulate. Replaying all context windows applies those
+gradients to nuCLR via the chain rule, then one nuCLR optimizer step updates the
+encoder. This is alternating optimization, with 297 reconstruction updates and one
+nuCLR update per epoch. The encoder uses evaluation mode in both identity passes
+so dropout does not change the quantity being differentiated; it remains trainable.
+The trial encoder keeps 25% dropout. The contrastive projector is unused and frozen.
+No neuron lookup parameters are introduced.
+
+Diagnostics recompute identities after each nuCLR update and report fixed-mask
+reconstruction and cosine 15-neighbor label agreement at epoch 0, epoch 1, and every
+five epochs. The same analysis runner above supports the fine-tuned run. Combined
+checkpoints include both models and optimizers; `nuclr_finetuned.pt` exports the
+final neuron encoder for the normal nuCLR loader. Results remain familiar-trial
+measurements using full-session context, and shared geometry does not impose
+session invariance. `--smoke output=/tmp/<new-directory>` checks two mixed batches
+and an actual full-window nuCLR gradient update.

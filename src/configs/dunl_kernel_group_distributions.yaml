@@ -1,0 +1,5 @@
+source: results/experiments/dunl_selected8
+output: results/experiments/dunl_selected8/group_distributions
+cache: results/cache/dunl_selected8/trial_kernel_usage.npz
+batch_size: 512
+histogram_bins: 25

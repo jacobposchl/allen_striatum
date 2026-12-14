@@ -1,0 +1,12 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_onset_timing_clusters_5min
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/within_trial_50ms/unit159_bout_response_evolution
+unit_id: 159
+bin_size_s: 0.05
+response_start_s: -0.5
+response_stop_s: 3.0
+smooth_sigma_s: 0.0
+rolling_trials: 1
+minimum_trials: 1
+symlog_linear_threshold: 0.1
+normalization: trial_window

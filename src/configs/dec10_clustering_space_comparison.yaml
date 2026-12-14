@@ -1,0 +1,13 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/clustering_space_comparison
+device: cuda
+cpu_threads: 6
+seed: 42
+clusters: 6
+kmeans_n_init: 10
+bootstrap_n_init: 3
+kmeans_max_iter: 200
+block_bootstrap_repeats: 20
+confidence_repeats: 1000
+decoder_alpha: 100.0
+dpi: 170

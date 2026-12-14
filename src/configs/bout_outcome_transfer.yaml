@@ -1,0 +1,20 @@
+source: results/experiments/nuclr_bout_events/2026-10-28/033011_160954/onset_offset_inputs/trial_embedding_views/dec10
+embedding_root: results/experiments/nuclr_bout_events/2026-10-28/033011_160954/onset_offset_inputs/trial_embedding_views
+output: ${source}/task_decoding/cross_session_transfer
+before_s: 0.5
+after_s: 3.0
+regions: [CP, ACB]
+device: cuda
+batch_size: 4
+cpu_threads: 4
+seed: 27
+sessions:
+  - name: apr02
+    label: April 2
+    recording: 754313/2025-04-02_17-05-37/experiment1_recording1
+  - name: apr09
+    label: April 9
+    recording: 754313/2025-04-09_15-18-24/experiment1_recording1
+  - name: mar31
+    label: March 31
+    recording: 754313/2025-03-31_14-54-44/experiment1_recording1

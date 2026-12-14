@@ -1,0 +1,8 @@
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials/pooled_trials/near_offset_bands
+near_seconds: 0.1
+long_bout_s: 0.5
+minimum_defined_neurons: 80
+shuffles: 1999
+seed: 281028
+dpi: 190

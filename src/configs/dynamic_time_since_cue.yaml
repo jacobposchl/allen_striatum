@@ -1,0 +1,11 @@
+source: results/experiments/population_forecast/all_regions_fixed_nuclr_geometry_10epochs
+session_selection: results/experiments/population_forecast/all_regions_fixed_nuclr_geometry_10epochs/dynamic_umap/trial_only_excluding_2025-04-08/coordinates.csv
+output: results/experiments/population_forecast/all_regions_fixed_nuclr_geometry_10epochs/dynamic_umap/one_second_since_cue_excluding_2025-04-08
+batch_size: 8
+cpu_threads: 4
+device: cuda
+seed: 0
+umap:
+  neighbors: 30
+  min_dist: 0.1
+  metric: euclidean

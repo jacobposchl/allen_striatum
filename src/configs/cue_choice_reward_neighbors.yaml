@@ -1,0 +1,10 @@
+targets: [choice, reward, choice_reward]
+coordinates: coordinates.csv
+source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10
+output: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10/choice_reward_neighbors
+neighbors: [5, 10, 20, 30]
+primary_neighbors: 10
+exclude_trial_distances: [0, 10]
+bootstrap_repeats: 2000
+seed: 0
+cpu_threads: 4

@@ -1,5 +1,5 @@
 format: brainsets
-root: data/processed/active
+root: ${oc.env:NUCLR_ACTIVE_H5_ROOT,/home/jposchl/data/processed/allen_striatum}
 # Selections are applied while reading; recording files remain unchanged.
 domain: pre_opto
 buffer_s: 300.0

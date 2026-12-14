@@ -1,0 +1,15 @@
+source: results/experiments/dunl_shape_states
+biology: results/experiments/dunl_shape_biology
+model: results/experiments/dunl_responses_masked
+reconstructions: results/cache/dunl_shape_states/reconstructions.npz
+output: results/experiments/dunl_shape_flexibility
+cache: results/cache/dunl_shape_flexibility
+seed: 73
+noise_repeats: 32
+batch_size: 1024
+minimum_assigned_trials: 20
+minimum_trials_per_condition: 5
+choice_permutations: 2000
+group_permutations: 5000
+trial_block_size: 20
+example_neurons: 6

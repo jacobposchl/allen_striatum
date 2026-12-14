@@ -1,0 +1,10 @@
+defaults:
+  - pretrain_new_sessions_cp_acb_20s_dropout50
+  - _self_
+
+epochs: 10
+model:
+  rate_compression_power: 0.5
+  rate_reference_hz: 1.0
+output_root: results/experiments/nuclr_rate_compressed_cp_acb_20s_dropout50
+run_name: fixed_sqrt_rate_10epochs

@@ -1,0 +1,9 @@
+source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10/neuron_geometry_recurrence
+coordinates: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_timing_clusters_5min/learned_embedding_umap/trial_level/trial_neuron_umap_coordinates.csv
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_timing_clusters_5min/learned_embedding_umap/trial_level/trial_neuron_umap_summary_minus0p5_to_plus3s.png
+before_s: 0.5
+after_s: 3.0
+seed: 27
+figure_size: [32, 22]
+dpi: 200
+point_size: 2.8

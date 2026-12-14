@@ -1,0 +1,20 @@
+behavior_source: results/experiments/nuclr_new_sessions_cp_acb_20s_dropout50/2026-11-06/214648_562359/behavior_drift_sua_mua_10epochs/cluster_rpe_epoch10
+data_root: /home/jposchl/data/processed/allen_striatum
+output: results/reward_response_heterogeneity
+regions: [CP, ACB]
+sorting: [sua, mua]
+ccf_ml_midline_um: 5700.0
+response_windows: [[0.0, 1.0], [1.0, 2.0]]
+baseline_before_cue_s: 1.0
+minimum_trials_per_choice_outcome: 10
+ridge_penalty: 10.0
+neural_folds: 5
+fold_gap_trials: 5
+split_block_trials: 20
+split_repeats: 10
+display_clusters: 4
+cluster_counts: [2, 3, 4, 5, 6, 7, 8]
+gaussian_references: 10
+silhouette_neurons: 800
+seed: 0
+cpu_threads: 4

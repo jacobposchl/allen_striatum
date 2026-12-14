@@ -1,0 +1,7 @@
+embedding_config: src/configs/lick_cluster_embedding_umap.yaml
+cluster_counts: [2, 3, 4, 5, 6, 7, 8, 9, 10]
+minimum_cluster_fraction: 0.01
+silhouette_sample: 2000
+n_init: 10
+seed: 27
+cpu_threads: 4

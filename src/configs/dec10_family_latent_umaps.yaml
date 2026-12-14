@@ -1,0 +1,5 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+maps: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/latent_maps
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/family_latent_umaps
+seed: 42
+dpi: 180

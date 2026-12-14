@@ -1,0 +1,9 @@
+source: results/experiments/dunl_shape_states
+cache: results/cache/dunl_shape_states
+output: results/experiments/dunl_shape_ward
+trials_per_unit: 16
+seed: 42
+figure:
+  width: 10.2
+  height: 10.8
+  dpi: 300

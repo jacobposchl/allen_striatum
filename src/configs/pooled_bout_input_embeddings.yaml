@@ -1,0 +1,9 @@
+source: results/experiments/nuclr_bout_events/2026-10-28/033011_160954/onset_offset_inputs/trial_embedding_views/dec10
+output: ${source}/pooled_umaps
+peak_source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials
+label: December 10
+cpu_threads: 4
+neighbors: 15
+min_dist: 0.1
+umap_epochs: 300
+seed: 27

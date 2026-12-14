@@ -1,0 +1,8 @@
+source: results/reward_response_heterogeneity
+output: results/cue_response_geometry_100ms
+baseline_seconds: 2.0
+response_seconds: 3.0
+bin_seconds: 0.1
+umap_neighbors: 30
+umap_min_dist: 0.1
+seed: 0

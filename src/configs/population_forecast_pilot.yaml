@@ -1,0 +1,40 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/population_forecast/dec10_sua_10epochs
+regions: [CP, ACB]
+sorting: [sua]
+seed: 0
+epochs: 10
+batch_size: 8
+cpu_threads: 4
+device: cuda
+bin_size_s: 0.02
+model:
+  time_bins: 500
+  bins_per_latent: 10
+  dim: 128
+  heads: 4
+  dropout: 0.25
+  forecast_bins: 50
+  forecast_state_dim: 32
+sampling:
+  min_unit_fraction: 0.5
+split:
+  train_fraction: 0.6
+  probe_fraction: 0.2
+  gap_s: 10.0
+optimizer:
+  learning_rate: 0.0003
+  weight_decay: 0.001
+  grad_clip: 1.0
+forecast_weight: 1.0
+loss:
+  temperature: 0.15
+  decoupled: true
+  full_denominator: true
+evaluation:
+  choice_offsets_s: [-0.5, -0.25, 0.0, 0.25, 0.5, 1.0]
+  rate_window_s: 0.5
+  logistic_c: 1.0
+  bootstrap_repeats: 1000
+  bootstrap_block_trials: 10

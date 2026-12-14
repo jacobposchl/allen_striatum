@@ -1,0 +1,10 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+reference: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/conditional_response_groups
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/conditional_response_bootstrap
+repeats: 200
+seed: 1042
+cpu_threads: 4
+kmeans_starts: 50
+membership_retention_threshold: 0.8
+template_displacement_threshold: 0.5
+dpi: 170

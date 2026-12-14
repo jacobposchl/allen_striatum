@@ -1,0 +1,5 @@
+source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/all_sessions
+output: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/all_sessions/circular_profiles
+radial_bin_width: 0.05
+radial_smoothing_bins: 1.0
+ordering_quantiles: 101

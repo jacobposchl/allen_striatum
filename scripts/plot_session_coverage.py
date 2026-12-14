@@ -15,9 +15,9 @@ from matplotlib.patches import Patch, Rectangle
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from src.data.io import require_compute
+from src.data.io import ACTIVE_H5_ROOT, require_compute, resolve
 from src.data.recording import Recording, discover_recordings
-DEFAULT_ROOT = ROOT / "data/processed/active"
+DEFAULT_ROOT = resolve(ACTIVE_H5_ROOT)
 COLORS = {"745502": "#365C99", "745505": "#97522C", "753618": "#765491", "754313": "#2F7374"}
 DOMAIN_COLORS = {"baseline": "#6093CA", "behavior": "#35A88F", "optotagging": "#CB692B", "unknown": "#C8CCD1"}
 SIGNALS = {

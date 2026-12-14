@@ -15,8 +15,8 @@ import pandas as pd
 
 from src.data.features import waveform_columns
 from src.data.intervals import intersect, merge, subtract
-from src.data.io import resolve
-from src.data.schema import SCHEMA_VERSION
+from src.data.io import ACTIVE_H5_ROOT, resolve
+from src.data.schema import SCHEMA_VERSION, SUPPORTED_SCHEMA_VERSIONS
 
 
 def text(value):
@@ -58,7 +58,7 @@ def resolve_recording(value, root=None):
     if requested.suffix == ".h5" and resolve(requested).is_file():
         return resolve(requested)
     passive = len(requested.parts) == 3 and requested.parts[-1] == "passive"
-    default_root = os.environ.get("NUCLR_PASSIVE_H5_ROOT", "data/processed/passive") if passive else os.environ.get("NUCLR_ACTIVE_H5_ROOT", "data/processed/active")
+    default_root = os.environ.get("NUCLR_PASSIVE_H5_ROOT", "data/processed/passive") if passive else os.environ.get("NUCLR_ACTIVE_H5_ROOT", str(ACTIVE_H5_ROOT))
     directory = resolve(root or default_root)
     recording_id = requested.parts[1] if passive else "_".join(requested.parts) if requested.parent != Path(".") else requested.stem
     path = directory / (recording_id + ".h5")
@@ -88,7 +88,7 @@ class Recording:
         try:
             active = self.file.attrs.get("active_schema_version")
             if active is not None:
-                if text(active) != SCHEMA_VERSION or not self.file.attrs.get("complete", False):
+                if text(active) not in SUPPORTED_SCHEMA_VERSIONS or not self.file.attrs.get("complete", False):
                     raise ValueError(f"Reprocess this recording with active schema {SCHEMA_VERSION}: {self.path}")
             if not {"subject", "session", "units"}.issubset(self.file):
                 raise ValueError(f"Missing canonical Brainsets metadata: {self.path}")
@@ -164,7 +164,7 @@ class Recording:
             for name, value in self.file["quality"].items():
                 if isinstance(value, h5py.Dataset) and value.shape == (count,):
                     frame[name] = array(value)
-        for name in ("default_qc", "hist_qc_failed"):
+        for name in ("default_qc", "default_qc_behavior", "hist_qc_failed"):
             if name in frame:
                 values = frame[name].astype("string").str.strip().str.lower()
                 frame[name] = values.map({"true": True, "1": True, "1.0": True,
@@ -211,7 +211,9 @@ class Recording:
         if not np.isfinite(buffer_s) or buffer_s < 0:
             raise ValueError("buffer_s must be finite and nonnegative")
         clock = self.info.get("clock", {})
-        if clock.get("origin_s") is not None and clock.get("duration_s") is not None:
+        if "recording" in self.file.get("intervals", {}):
+            bounds = self._interval("intervals/recording")
+        elif clock.get("origin_s") is not None and clock.get("duration_s") is not None:
             bounds = merge([[clock["origin_s"], clock["origin_s"] + clock["duration_s"]]])
         else:
             bounds = self._interval("domain")

@@ -1,0 +1,24 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/cue_timing_drift
+regions: [CP, ACB]
+sorting: [sua, mua]
+before_s: 2.0
+after_s: 3.0
+bin_size_s: 0.05
+smooth_bins: 3
+baseline_s: [-1.0, -0.2]
+search_s: [0.0, 2.0]
+window_s: 600.0
+step_s: 300.0
+minimum_trials: 20
+minimum_spikes: 25
+minimum_amplitude_hz: 0.5
+bootstrap_samples: 200
+maximum_timing_interval_s: 0.5
+minimum_group_windows: 6
+minimum_group_span_min: 25.0
+stable_spread_s: 0.2
+minimum_slope_ms_per_min: 2.0
+minimum_trend_r2: 0.3
+seed: 24
+cpu_threads: 4

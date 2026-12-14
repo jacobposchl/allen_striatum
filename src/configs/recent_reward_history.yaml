@@ -1,0 +1,10 @@
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials/pooled_trials/recent_reward_history
+horizons: [1, 3, 5, 10, 20]
+primary_horizon: 5
+bootstrap_repeats: 1500
+bootstrap_block: 10
+folds: 5
+purge_trials: 5
+seed: 271030
+dpi: 190

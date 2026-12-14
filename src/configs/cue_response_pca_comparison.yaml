@@ -1,0 +1,10 @@
+source: results/cue_response_geometry_100ms
+output: results/cue_response_geometry_100ms/pca_comparison
+amplitude_floor_hz: 1.0
+amplitude_floor_sensitivity_hz: [0.5, 1.0, 2.0]
+spline_basis_count: 12
+spline_basis_sensitivity: [8, 12, 16]
+display_components: 6
+neighbors: 30
+seed: 0
+color_percentiles: [5, 95]

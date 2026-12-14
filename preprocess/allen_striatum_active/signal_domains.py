@@ -11,7 +11,7 @@ from preprocess.allen_striatum_active.utils import data_group
 DOMAIN_NAMES = ("baseline", "behavior", "optotagging", "pre_opto")
 
 
-def selection(times, bounds, aligned=True, timestamp_source="explicit"):
+def selection(times, bounds, aligned=True, timestamp_source="explicit", timing_blocked=False):
     """Keep source order; a reversal contaminates its entire timestamp span.
 
     Nonfinite timestamps cannot be assigned reliably to a domain, so all
@@ -29,11 +29,15 @@ def selection(times, bounds, aligned=True, timestamp_source="explicit"):
         for low, high in bounds:
             mask |= (times >= low) & (times < high)
     edges = np.flatnonzero(np.diff(np.r_[False, mask, False])).reshape(-1, 2)
-    status = ("missing_domain" if not len(bounds) else "invalid" if structural or nonfinite or affected
-              else "present" if mask.any() else "empty")
-    quality = dict(status=status, available=status in {"present", "empty"},
+    status = ("unresolved_timing" if timing_blocked else "missing_domain" if not len(bounds)
+              else "invalid" if structural or nonfinite or affected
+              else "present" if mask.any() else "missing_coverage")
+    quality = dict(status=status, available=status == "present",
                    nonfinite_indices=nonfinite, backward_jumps=affected,
                    structural_error=bool(structural), sample_count=int(mask.sum()))
+    quality["coverage_intervals"] = [[max(float(times[a]), float(low)), min(float(np.nextafter(times[b-1], np.inf)), float(high))]
+                                      for a, b in edges for low, high in bounds
+                                      if b > a and max(times[a], low) < min(np.nextafter(times[b-1], np.inf), high)] if quality["available"] else []
     return edges, times[mask] if times.ndim == 1 else np.empty(0), quality, defects
 
 
@@ -51,7 +55,7 @@ def virtual_rows(target, name, dataset, ranges):
             layout[offset:offset + high - low] = source[low:high]
             offset += high - low
         target.create_virtual_dataset(name, layout)
-    target[name].attrs.update(dict(dataset.attrs))
+    target[name].attrs.update({k: v for k, v in dataset.attrs.items() if k != "source_sha256"})
 
 
 def add_signal_domains(file, source, info):
@@ -83,7 +87,7 @@ def add_signal_domains(file, source, info):
         qualities = {}
         source_path = str(node.attrs["source_path"])
         for name, (signals, bounds) in views.items():
-            ranges, selected, quality, defects = selection(times, bounds, aligned, timestamp_source)
+            ranges, selected, quality, defects = selection(times, bounds, aligned, timestamp_source, node.attrs.get("timing_blocked", False))
             qualities[name] = quality
             parent = signals
             parts = source_path.split("/")
@@ -140,7 +144,7 @@ def validate_signal_domains(file):
             source = file[node.attrs["source_signal_path"]]
             times = source["timestamps"][:]
             aligned = "data" not in source or (source["data"].ndim > 0 and len(source["data"]) == len(times))
-            ranges, expected, quality, _ = selection(times, bounds, aligned, source.attrs.get("timestamp_source", "explicit"))
+            ranges, expected, quality, _ = selection(times, bounds, aligned, source.attrs.get("timestamp_source", "explicit"), source.attrs.get("timing_blocked", False))
             if quality != json.loads(node.attrs["quality_json"]) or ranges.tolist() != json.loads(node.attrs["source_ranges_json"]):
                 raise ValueError(f"Domain quality/index mismatch: {node.name}")
             if not np.array_equal(node["timestamps"][:], expected, equal_nan=True):

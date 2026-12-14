@@ -1,0 +1,5 @@
+pooled_trials: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/all_sessions
+anatomy: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/embedding_cluster_anatomy/neuron_cluster_anatomy.csv
+output: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/embedding_cluster_anatomy/pooled_latents_anatomy
+seed: 0
+duplicate_site_jitter_mm: 0.035

@@ -1,0 +1,14 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/cell_type_decoding
+device: cuda
+seed: 42
+outer_folds: 5
+inner_folds: 3
+regularization: [0.001, 0.01, 0.1, 1.0]
+permutations:
+  All: 99
+  CP: 499
+  ACB: 99
+split_repeats: 10
+jobs: 8
+dpi: 180

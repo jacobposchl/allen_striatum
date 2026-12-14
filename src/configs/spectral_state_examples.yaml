@@ -1,0 +1,19 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/neuron_state_gallery/spectral_examples
+unit_ids: [132, 136, 386, 211]
+trials_per_group: 3
+metric: cosine
+state_counts:
+  left_reward: 2
+  right_reward: 2
+  left_omission: 2
+  right_omission: 3
+clustering_label: Spectral clustering
+seed: 42
+device: cuda
+cpu_threads: 4
+dpi: 180
+umap:
+  neighbors: 5
+  min_dist: 0.3
+  epochs: 500

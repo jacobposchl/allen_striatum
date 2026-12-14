@@ -1,0 +1,16 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/shared_temporal_factors
+unit_filters: {}
+window_s: [-0.5, 5.0]
+baseline_window_s: [-3.0, -1.0]
+bin_size_s: 0.05
+temporal_basis_size: 32
+ranks: [0, 1, 2, 3, 4, 6, 8, 12, 16, 24]
+coefficient_ridges: [0.0, 0.1, 1.0, 10.0, 100.0]
+retained_validation_gain: 0.95
+train_fraction: 0.6
+validation_fraction: 0.2
+mask_block_s: 0.25
+mask_guard_s: 0.1
+mask_phases: 5
+seed: 0

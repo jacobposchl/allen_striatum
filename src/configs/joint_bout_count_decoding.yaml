@@ -1,0 +1,13 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/joint_bout_count_decoding
+device: cuda
+cpu_threads: 4
+outer_folds: 5
+inner_folds: 3
+purge_trials: 5
+ridge_strengths: [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
+seed: 42
+bootstrap_samples: 1000
+bootstrap_block_trials: 20
+minimum_active_trials: 20
+dpi: 180

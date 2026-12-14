@@ -60,6 +60,22 @@ def validate_initialization(config, pretrained_config):
     for key in ("duration", "bin_size"):
         if float(config["sampling"][key]) != float(pretrained_config["sampling"][key]):
             raise ValueError(f"Fine-tuning sampling.{key} must match the pretrained checkpoint")
+    source_events = bool(source.get("use_bout_events", False))
+    target_events = bool(target.get("use_bout_events", False))
+    if source_events and not target_events:
+        raise ValueError("A bout-enabled checkpoint requires model.use_bout_events=true")
+    if source_events and config["data"].get("bout_gap_s") != pretrained_config["data"].get("bout_gap_s"):
+        raise ValueError("Fine-tuning data.bout_gap_s must match the bout-enabled checkpoint")
+
+
+def initialize_model(model, saved):
+    """Allow only the new zero-initialized event projection when adding bout inputs."""
+    state = model_state(saved)
+    if model.use_bout_events and not model_settings(saved['config']).get('use_bout_events', False):
+        if 'bout_read_in.weight' in state:
+            raise ValueError('Checkpoint has bout weights but its config declares a spike-only model')
+        state['bout_read_in.weight'] = model.bout_read_in.weight.detach().clone()
+    model.load_state_dict(state, strict=True)
 
 
 def checkpoint_signature(checkpoint):

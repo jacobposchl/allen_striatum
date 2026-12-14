@@ -1,0 +1,23 @@
+source: results/experiments/dunl_shape_states
+cache: results/cache/dunl_shape_states
+ward_source: results/experiments/dunl_shape_ward
+umap_source: results/experiments/dunl_shape_umap_all_trials
+output: results/experiments/dunl_shape_clustering
+dependencies: results/cache/dunl_shape_clustering/dependencies
+group_counts: [2, 4, 6, 8, 10, 12]
+display_groups: 8
+fit_trials_per_unit: 16
+evaluation_repeats: 10
+audit_trials_per_unit: 8
+silhouette_sample: 4096
+seed: 42
+leiden:
+  neighbors: [15, 30, 60]
+  primary_neighbors: 30
+  resolutions: [0.25, 0.5, 0.75, 1.0, 1.5, 2.0]
+  primary_resolution: 1.0
+  seeds: [42, 43, 44]
+figure:
+  dpi: 240
+  examples_per_group: 12
+  example_color_limit: 3.0

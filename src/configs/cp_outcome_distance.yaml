@@ -1,0 +1,6 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+row_order: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/cp_probe_ordered_psth/neuron_row_order.csv
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/cp_outcome_distance
+device: cuda
+cpu_threads: 4
+dpi: 200

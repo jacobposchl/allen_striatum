@@ -1,0 +1,12 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10/neuron_geometry_recurrence
+timing_source: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_timing_clusters_5min
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_timing_clusters_5min/behavior_rl
+group_condition: left_omission
+pre_cue_s: 1.0
+post_outcome_s: 1.0
+training_fractions: [0.6, 0.7, 0.8, 0.9]
+test_fraction: 0.1
+restarts: 8
+coefficient_penalty: 1.0
+seed: 27

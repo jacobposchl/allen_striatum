@@ -1,0 +1,6 @@
+source: results/experiments/nuclr_bout_events/2026-10-28/033011_160954/onset_offset_inputs/trial_embedding_views/dec10
+output: ${source}/task_colors
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+history_trials: 5
+cpu_threads: 4
+seed: 27

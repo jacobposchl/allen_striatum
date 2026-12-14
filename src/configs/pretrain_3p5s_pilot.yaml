@@ -1,0 +1,12 @@
+defaults:
+  - pretrain_all_recordings
+  - _self_
+
+epochs: 10
+sampling:
+  duration: 3.5
+model:
+  # 175 bins at 20 ms; five bins per token gives 35 tokens at 100 ms.
+  bins_per_latent: 5
+output_root: results/experiments/nuclr_3p5s_pilot
+run_name: contrastive_only_10epochs

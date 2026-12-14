@@ -1,0 +1,14 @@
+source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10/neuron_geometry_recurrence
+points: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_timing_clusters_5min/learned_embedding_umap/trial_level/trial_neuron_umap_coordinates.csv
+before_s: 0.5
+after_s: 3.0
+expected_epoch: 10
+batch_size: 8
+device: cuda
+cpu_threads: 4
+neighbors: 15
+min_dist: 0.1
+seed: 27
+figure_size: [32, 22]
+dpi: 200
+point_size: 2.8

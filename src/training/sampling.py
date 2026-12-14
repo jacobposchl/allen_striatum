@@ -26,6 +26,11 @@ class Sample:
     anchor_rows_a: np.ndarray
     anchor_rows_b: np.ndarray
     starts: np.ndarray
+    anchor_weights: np.ndarray | None = None
+    bout_events_a: np.ndarray | None = None
+    bout_events_b: np.ndarray | None = None
+    unit_rates_a: np.ndarray | None = None
+    unit_rates_b: np.ndarray | None = None
 
     @property
     def n_anchors(self) -> int:
@@ -42,6 +47,11 @@ class SampleBatch:
     anchor_rows_b: np.ndarray
     anchor_mask: np.ndarray
     starts: np.ndarray
+    anchor_weights: np.ndarray | None = None
+    bout_events_a: np.ndarray | None = None
+    bout_events_b: np.ndarray | None = None
+    unit_rates_a: np.ndarray | None = None
+    unit_rates_b: np.ndarray | None = None
 
     @property
     def size(self) -> int:
@@ -176,6 +186,9 @@ def sample_pair(session: Session, index: PairIndex, sampling, unit_dropout: bool
         units_b = units_a
     anchors, rows_a, rows_b = np.intersect1d(units_a, units_b, assume_unique=True, return_indices=True)
     n_bins = int(round(sampling.duration / sampling.bin_size))
+    bout_events = (dict(bout_events_a=session.make_bout_view(index.start_a, sampling.duration, sampling.bin_size),
+                        bout_events_b=session.make_bout_view(index.start_b, sampling.duration, sampling.bin_size))
+                   if getattr(session, "bout_events", None) is not None else {})
     return Sample(
         window_a=dense_window(active_a, active_window_a, units_a, n_bins),
         window_b=dense_window(active_b, active_window_b, units_b, n_bins),
@@ -185,6 +198,7 @@ def sample_pair(session: Session, index: PairIndex, sampling, unit_dropout: bool
         anchor_rows_a=rows_a,
         anchor_rows_b=rows_b,
         starts=starts,
+        **bout_events,
     )
 
 
@@ -213,6 +227,28 @@ def collate_samples(samples: Sequence[Sample]) -> SampleBatch:
     anchor_rows_a = np.zeros((batch_size, max_anchors), dtype=np.int64)
     anchor_rows_b = np.zeros((batch_size, max_anchors), dtype=np.int64)
     anchor_mask = np.zeros((batch_size, max_anchors), dtype=bool)
+    anchor_weights = np.zeros((batch_size, max_anchors), dtype=np.float32)
+    bout_events = {}
+    rate_inputs = {}
+    has_rates = samples[0].unit_rates_a is not None
+    for sample in samples:
+        if (sample.unit_rates_a is not None) != has_rates or (sample.unit_rates_b is not None) != has_rates:
+            raise ValueError('Cannot mix missing and observed unit rates in a batch')
+        if has_rates and (sample.unit_rates_a.shape != (len(sample.units_a),) or
+                          sample.unit_rates_b.shape != (len(sample.units_b),)):
+            raise ValueError('Unit rates must match each sampled population')
+    if has_rates:
+        rate_inputs = dict(unit_rates_a=np.zeros((batch_size, max_a), dtype=np.float32),
+                           unit_rates_b=np.zeros((batch_size, max_b), dtype=np.float32))
+    has_events = samples[0].bout_events_a is not None
+    for sample in samples:
+        if (sample.bout_events_a is not None) != has_events or (sample.bout_events_b is not None) != has_events:
+            raise ValueError("Cannot mix missing and observed bout inputs in a batch")
+        if has_events and (sample.bout_events_a.shape != (2, n_bins) or sample.bout_events_b.shape != (2, n_bins)):
+            raise ValueError("Bout channels must have shape [2, time_bins]")
+    if has_events:
+        bout_events = {name: np.stack([getattr(sample, name) for sample in samples])
+                       for name in ("bout_events_a", "bout_events_b")}
     for row, sample in enumerate(samples):
         n_a, n_b, n_anchors = len(sample.units_a), len(sample.units_b), sample.n_anchors
         window_a[row, :n_a] = sample.window_a
@@ -222,6 +258,10 @@ def collate_samples(samples: Sequence[Sample]) -> SampleBatch:
         anchor_rows_a[row, :n_anchors] = sample.anchor_rows_a
         anchor_rows_b[row, :n_anchors] = sample.anchor_rows_b
         anchor_mask[row, :n_anchors] = True
+        anchor_weights[row, :n_anchors] = 1 if sample.anchor_weights is None else sample.anchor_weights
+        if has_rates:
+            rate_inputs['unit_rates_a'][row, :n_a] = sample.unit_rates_a
+            rate_inputs['unit_rates_b'][row, :n_b] = sample.unit_rates_b
     return SampleBatch(
         window_a=window_a,
         window_b=window_b,
@@ -231,6 +271,9 @@ def collate_samples(samples: Sequence[Sample]) -> SampleBatch:
         anchor_rows_b=anchor_rows_b,
         anchor_mask=anchor_mask,
         starts=np.stack([sample.starts for sample in samples]),
+        anchor_weights=anchor_weights,
+        **bout_events,
+        **rate_inputs,
     )
 
 

@@ -1,0 +1,7 @@
+decoding_config: src/configs/template_task_transfer.yaml
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/template_transfer_apr09/task_decoding/contributions
+targets: [choice, outcome, condition]
+shift_repeats: 40
+minimum_shift_trials: 10
+top_neurons: 12
+seed: 2043

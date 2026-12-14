@@ -1,0 +1,14 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/latent_maps
+seed: 42
+cpu_threads: 4
+device: cuda
+umap:
+  neighbors: 30
+  min_dist: 0.15
+  epochs: 250
+  pair_fit_trials_per_neuron: 100
+  transform_batch_size: 12000
+joint_pca_dimensions: 32
+plot:
+  dpi: 160

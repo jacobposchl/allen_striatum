@@ -1,0 +1,10 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_onset_unit_trials
+unit_ids: [159, 136, 132, 386]
+before_s: 1.0
+after_s: 3.0
+bin_size_s: 0.05
+smooth_bins: 3
+rolling_trials: 11
+bout_gap_s: 0.5
+color_percentile: 99.0

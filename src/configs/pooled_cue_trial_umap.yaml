@@ -1,0 +1,12 @@
+checkpoint: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/checkpoint.pt
+output: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/all_sessions
+seconds_each_side: 1.0
+batch_size: 16
+device: cuda
+cpu_threads: 4
+seed: 0
+exclude_session_dates: ['2025-04-08']
+umap:
+  neighbors: 30
+  min_dist: 0.1
+  metric: cosine

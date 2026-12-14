@@ -1,0 +1,12 @@
+source: results/experiments/dunl_shape_states
+biology: results/experiments/dunl_shape_biology
+cache: results/cache/dunl_shape_states/reconstructions.npz
+output: results/experiments/dunl_shape_umap
+trials_per_unit: 20
+neighbors: 30
+min_dist: 0.25
+epochs: 300
+seed: 42
+sensitivity_neighbors: [15, 100]
+example_neighborhoods: 8
+example_neighbors: 100

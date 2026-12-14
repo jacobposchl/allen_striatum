@@ -1,0 +1,13 @@
+cue_source: results/experiments/pooled_go_cue_psth
+session_source: results/experiments/tagged_firing_rates
+output: results/experiments/combined_tagged_activity
+unit_filters: {}
+cell_type_order: [D1, D2]
+cell_type_colors:
+  D1: '#d17b31'
+  D2: '#347eb8'
+figure:
+  width: 20
+  height: 10
+  dpi: 200
+  font_scale: 1.25

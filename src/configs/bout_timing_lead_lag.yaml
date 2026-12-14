@@ -1,0 +1,8 @@
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials/pooled_trials/by_outcome
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials/pooled_trials/by_outcome/lead_lag
+minimum_coverage: 0.8
+max_lag: 20
+smoothing_widths: [1, 5, 15]
+folds: 4
+ridge_alpha: 1.0
+dpi: 190

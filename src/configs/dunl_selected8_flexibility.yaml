@@ -1,0 +1,9 @@
+source: results/experiments/dunl_selected8
+reconstructions: results/cache/dunl_selected8/test_reconstructions.npz
+output: results/experiments/dunl_selected8/shape_flexibility
+cache: results/cache/dunl_selected8/shape_flexibility
+seed: 73
+noise_repeats: 32
+batch_size: 1024
+minimum_shape_trials: 20
+null_smoothing_bins: 2

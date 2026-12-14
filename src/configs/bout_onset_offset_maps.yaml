@@ -1,0 +1,12 @@
+response_config: src/configs/bout_onset_shape_psth.yaml
+duration_events: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_duration_alignment_finite_drift/bout_duration_selection.csv
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_onset_offset_maps_finite_drift
+onset_window_s: [-0.5, 3.0]
+offset_window_s: [-3.0, 1.0]
+bin_size_s: 0.02
+# Divide each block by sqrt(number of bins), then L2-normalize the concatenation.
+# This corrects for window length while preserving relative response amplitudes.
+seed: 42
+n_neighbors: 20
+min_dist: 0.15
+cpu_threads: 4

@@ -1,0 +1,10 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/session_go_cue_psth
+regions: [CP, ACB]
+labels: [D1, D2]
+unit_filters: {}
+window_s: [-3.0, 5.0]
+bin_size_s: 0.05
+group_order: [CP-D1, CP-D2, ACB-D1, ACB-D2]
+row_order: group_then_mean_rate_descending
+trial_selection: all_annotated_cues_with_full_behavior_coverage

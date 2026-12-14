@@ -1,0 +1,28 @@
+training_run: results/experiments/nuclr_3p5s_pilot/2026-10-27/165245_698434/contrastive_only_10epochs
+checkpoint: ${training_run}/ckpt/epoch_0010.pt
+output: ${training_run}/coordinate_transfer
+recording_root: /home/jposchl/data/processed/allen_striatum
+source_recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+existing_cache_root: ${training_run}/multisession_trial_umap/dec10_apr09_mar31_min05hz
+existing_cache_names:
+  '2024-12-10': dec10
+  '2025-03-31': mar31
+  '2025-04-09': apr09
+regions: [CP, ACB]
+sorting: [sua, mua]
+before_s: 0.5
+after_s: 3.0
+# One spike in the 3.5-second window; no additional firing-rate threshold.
+minimum_window_rate_hz: 0.2857142857142857
+opto_buffer_s: 3.0
+expected_epoch: 10
+components: 5
+folds: 5
+inner_folds: 3
+ridge_fractions: [0.00001, 0.0001, 0.001, 0.01, 0.1, 1.0, 10.0]
+bootstrap_draws: 1000
+batch_size: 8
+device: cuda
+cpu_threads: 4
+seed: 27
+dpi: 180

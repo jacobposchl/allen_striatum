@@ -1,0 +1,14 @@
+training_run: results/experiments/nuclr_3p5s_pilot/2026-10-27/165245_698434/contrastive_only_10epochs
+checkpoint: ${training_run}/ckpt/epoch_0010.pt
+output: ${training_run}/rate_diagnostics
+pairs_per_recording: 12
+gradient_pairs: 2
+gradient_anchors_per_group: 3
+thinning_pairs: 2
+thinning_anchors: 3
+thinning_keep: [1.0, 0.25, 0.1, 0.025]
+rate_boundaries_hz: [1.0, 5.0]
+seed: 2810
+device: cuda
+cpu_threads: 4
+dpi: 180

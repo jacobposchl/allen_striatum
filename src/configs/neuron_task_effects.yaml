@@ -1,0 +1,9 @@
+source: results/experiments/trial_reconstruction/activity_only_trial_global_neighbors_cp_acb_50epochs
+output: ${source}/latent_residualization/task_latent_predictor/neuron_effect_validation
+seed: 71
+cpu_threads: 4
+split_repeats: 5
+minimum_test_trials: 24
+minimum_condition_trials: 2
+minimum_group_neurons: 3
+stability_threshold: 0.5

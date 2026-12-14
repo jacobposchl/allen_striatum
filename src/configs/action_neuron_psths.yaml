@@ -1,0 +1,8 @@
+analysis: results/experiments/value_outcome_learning_50ms_precue_choice
+output: results/experiments/value_outcome_learning_50ms_precue_choice/action_psths
+window_s: [-3.0, 3.0]
+bin_size_s: 0.05
+smoothing_sigma_s: 0.1
+smoothing_truncate: 4.0
+log_floor_hz: 0.1
+unit_filters: {}

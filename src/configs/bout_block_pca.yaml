@@ -1,0 +1,7 @@
+pca_config: src/configs/bout_onset_offset_maps.yaml
+change_config: src/configs/condition_bout_response_change.yaml
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_onset_offset_maps_finite_drift/five_trial_block_pca
+block_trials: 5
+display_pcs: 10
+pc_tail_fraction: 0.2
+within_umap_metric: euclidean

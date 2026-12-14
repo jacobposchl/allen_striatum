@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from src.data.recording import Recording, resolve_recording
+from src.data.unit_filters import unit_filter_mask
 
 CHOICE_MATCH_TOLERANCE_S = .01
 
@@ -91,6 +92,10 @@ def audit_trials(recording, block_trials=20, strict_reward_timing=False, allow_n
              & trials.reward_probabilityR.between(0, 1) & trials.auto_waterL.eq(0) & trials.auto_waterR.eq(0))
     valid &= (~choice | (trials.choice_lick_status.eq('matched') & trials.rewarded.isin([0, 1])
                         & trials.reward_delay.eq(0) & trials.outcome_time.lt(trials.stop_time)))
+    if 'outcome_precedes_cue' in trials:
+        # Keep the source timestamps; default task analyses conservatively omit
+        # flagged trials instead of silently shifting sub-millisecond events.
+        valid &= ~trials.outcome_precedes_cue.astype(bool)
     opto_source = recording.opto_start
     if opto_source is not None:
         opto = float(opto_source) - origin
@@ -145,15 +150,20 @@ def audit_trials(recording, block_trials=20, strict_reward_timing=False, allow_n
     return trials, info
 
 
-def selected_units(recording, regions=None, sorting=('sua', 'mua'), allow_missing_anatomy=False):
-    """Retain source identities and apply explicit anatomy/sorting selection."""
+def selected_units(recording, regions=None, sorting=None, allow_missing_anatomy=False,
+                   unit_filters=None):
+    """Apply shared eligibility defaults, optional overrides, and additional region selection."""
     units = recording.units.copy()
     anatomy = units.ccf_acronym.notna() & ~units.ccf_acronym.isin(['', 'unknown', 'Unassigned'])
     units['anatomy_available'] = anatomy
     region = units.ccf_acronym.isin(list(regions)) if regions is not None else np.ones(len(units), bool)
     if allow_missing_anatomy:
         region |= ~anatomy
-    units['included'] = region & units.decoder_label.isin(list(sorting))
+    filters = dict(unit_filters or {})
+    if sorting is not None:
+        filters['sorting'] = list(sorting)
+    units['passes_unit_filters'] = unit_filter_mask(units, filters)
+    units['included'] = region & units.passes_unit_filters
     return units, units.loc[units.included].reset_index(drop=True)
 
 
@@ -167,7 +177,8 @@ def load_task(cfg):
     path = recording_path(cfg)
     with Recording(path) as recording:
         trials, info = audit_trials(recording, allow_no_opto=bool(cfg.get('allow_no_opto', False)))
-        _, units = selected_units(recording, cfg.get('regions'), cfg.get('sorting', ['sua', 'mua']))
+        _, units = selected_units(recording, cfg.get('regions'), cfg.get('sorting'),
+                                  unit_filters=cfg.get('unit_filters'))
     info['n_units'] = len(units)
     info['recording_source'] = source_fingerprint(path)
     return info, units, trials

@@ -1,0 +1,9 @@
+response_config: src/configs/bout_onset_shape_psth.yaml
+maps_output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_response_maps_finite_drift
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_duration_alignment_finite_drift
+bin_size_s: 0.02
+smooth_sigma_s: 0.05
+onset_window_s: [-0.5, 3.0]
+offset_window_s: [-3.0, 1.0]
+minimum_trials_per_group: 5
+example_pc1_quantiles: [0.2, 0.5, 0.8]

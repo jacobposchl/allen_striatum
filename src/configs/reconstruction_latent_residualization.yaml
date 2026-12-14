@@ -1,0 +1,16 @@
+source: results/experiments/trial_reconstruction/activity_only_trial_global_neighbors_cp_acb_50epochs
+output: ${source}/latent_residualization
+seed: 17
+cpu_threads: 4
+device: cuda
+spline_knots: 6
+trials_per_neuron: 100
+decoder_batch_size: 4096
+joint_spike_percentile: 5
+joint_pca_dimensions: 32
+neighbor_k: 15
+neighbor_max_points: 6000
+umap:
+  neighbors: 30
+  min_dist: 0.15
+  epochs: 300

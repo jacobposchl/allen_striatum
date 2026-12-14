@@ -1,0 +1,21 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/tagged_firing_rates
+regions: [CP, ACB]
+labels: [D1, D2]
+unit_filters: {}
+domain: behavior
+bin_ms: 50
+window_minutes: 1
+row_order:
+  column: drift_ptp
+  ascending: false
+group_colors:
+  CP-D1: '#d17b31'
+  CP-D2: '#347eb8'
+  ACB-D1: '#9563b5'
+  ACB-D2: '#239b83'
+figure:
+  log_rate_floor_hz: 0.01
+  width: 13
+  height: 13
+  dpi: 200

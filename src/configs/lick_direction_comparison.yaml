@@ -1,0 +1,3 @@
+response_config: src/configs/lick_bout_response_directions.yaml
+old_direction: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_timing_clusters_5min/learned_embedding_umap/trial_level/embedding_clusters/reference_598_directions_1to3s/pooled/cache/shared_direction.npz
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/lick_bout_response_directions/direction_comparison

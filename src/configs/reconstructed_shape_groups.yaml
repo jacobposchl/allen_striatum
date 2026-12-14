@@ -1,0 +1,10 @@
+source: results/experiments/trial_reconstruction/activity_only_trial_global_neighbors_cp_acb_50epochs
+input: ${source}/temporal_joint_similarity/fixed_residual_neighbor_comparison
+output: ${source}/temporal_joint_similarity/reconstructed_shape_groups
+groups: 8
+sensitivity_groups: [4, 6, 8, 10, 12]
+seed: 109
+cpu_threads: 4
+initializations: 10
+silhouette_samples: 2000
+minimum_neurons_per_curve: 3

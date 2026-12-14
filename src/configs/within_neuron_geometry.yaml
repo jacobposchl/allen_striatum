@@ -1,0 +1,11 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/within_neuron_geometry
+device: cuda
+cpu_threads: 4
+minimum_shared_hidden_bins: 6
+minimum_pairs: 30
+minimum_trials: 10
+active_spike_threshold: 5
+distance_quantiles: 5
+example_units: [132, 159, 136, 386]
+dpi: 180

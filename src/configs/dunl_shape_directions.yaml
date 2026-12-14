@@ -1,0 +1,9 @@
+source: results/experiments/dunl_shape_umap
+cache: results/cache/dunl_shape_states/reconstructions.npz
+output: results/experiments/dunl_shape_directions
+seed: 17
+splits: 20
+null_repeats: 100
+axis_counts: [1, 2, 3, 4, 6, 8]
+axis_tolerance: 0.01
+original_mode_counts: [1, 2, 3, 4, 6, 8, 12, 20]

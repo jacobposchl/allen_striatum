@@ -1,0 +1,10 @@
+base_config: src/configs/dunl_hybrid_contrastive.yaml
+resume_checkpoint: results/experiments/dunl_selected8/hybrid_contrastive_10epochs/model.pt
+output: results/experiments/dunl_selected8/hybrid_contrastive_60epochs
+epochs: 60
+checkpoint_interval: 5
+similarity:
+  display_epochs: [10, 20, 30, 40, 50, 60]
+  feature_scaling: standardize_then_unit_length
+  metric: cosine
+  ordering: ward_euclidean

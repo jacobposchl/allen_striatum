@@ -1,0 +1,13 @@
+source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10
+output: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/cue_trial_latents/dec10/trial_type_recurrence
+context_end_offsets_s: [0, 1, 2, 3]
+minimum_trial_gap_s: 120
+maximum_trial_gap_s: 600
+neighbors: 10
+label_shift_block_s: 600
+label_shift_repeats: 499
+bootstrap_repeats: 1000
+seed: 0
+device: cuda
+batch_size: 16
+cpu_threads: 4

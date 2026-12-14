@@ -1,7 +1,7 @@
 # Timing analyses require a fresh Brainsets export with a recording_windows manifest.
 source: results/experiments/umap/active_2026-09-12
 export: results/nuclr/2026-09-12/222248_705753/nuclr_seed0/embeddings/pooled
-data_root: data/processed/active
+data_root: ${oc.env:NUCLR_ACTIVE_H5_ROOT,/home/jposchl/data/processed/allen_striatum}
 output: results/experiments/clustering/sep12_per_recording
 neighbors: 15
 neighbor_sensitivity: [10, 15, 25]

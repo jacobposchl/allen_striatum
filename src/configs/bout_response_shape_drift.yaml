@@ -1,0 +1,10 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_onset_timing_clusters_5min
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_response_shape_drift_20ms
+before_s: 1.0
+after_s: 1.0
+bin_size_s: 0.02
+trials_per_estimate: 20
+maximum_window_s: 1200.0
+step_s: 60.0
+cpu_threads: 4

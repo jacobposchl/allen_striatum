@@ -1,0 +1,12 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+checkpoint: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_10epochs/checkpoint.pt
+output: results/experiments/umap/recording_regions_forecast_10epochs
+sorting: [sua, mua]
+domain: pre_opto
+buffer_s: 3.0
+batch_size: 8
+cpu_threads: 4
+device: cuda
+seed: 0
+neighbors: 15
+min_dist: 0.1

@@ -1,0 +1,12 @@
+directions: results/experiments/dunl_shape_directions/vertical_directions
+embedding: results/experiments/dunl_shape_umap
+shapes: results/experiments/dunl_shape_states
+cache: results/cache/dunl_shape_states/reconstructions.npz
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/dunl_direction_behavior
+seed: 67
+permutations: 2000
+trial_block_size: 20
+minimum_trials: 30
+ridge_alpha: 5.0
+cv_repeats: 5

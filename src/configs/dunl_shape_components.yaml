@@ -1,0 +1,10 @@
+source: results/experiments/dunl_shape_umap
+overlays: results/experiments/dunl_shape_trial_overlays
+reconstructions: results/cache/dunl_shape_states/reconstructions.npz
+output: results/experiments/dunl_shape_components
+cache: results/cache/dunl_shape_components
+components: 6
+neighbors: 30
+min_dist: 0.25
+epochs: 300
+seed: 42

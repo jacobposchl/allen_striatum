@@ -12,7 +12,6 @@ import pandas as pd
 from src.data.io import resolve
 from src.data.recording import Recording
 from src.data.task import load_task, recording_path
-from src.glm.design import temporal_basis
 from src.experiments.tuning.trial_filter import TRIAL_FILTER_POLICY, apply_current_trial_filter
 
 
@@ -20,6 +19,14 @@ TERMS = ['common', 'side', 'outcome', 'interaction']
 CONDITIONS = ['left_reward', 'left_omission', 'right_reward', 'right_omission']
 CODING = np.array([[1, .5, .5, .25], [1, .5, -.5, -.25],
                    [1, -.5, .5, -.25], [1, -.5, -.5, .25]])
+
+
+def temporal_basis(lags, start, stop, count):
+    centers = np.linspace(start, stop, count)
+    phase = np.clip((np.asarray(lags)[..., None] - centers) / (centers[1] - centers[0]), -1, 1)
+    values = (1 + np.cos(np.pi * phase)) / 2
+    values[(np.asarray(lags) < start - 1e-10) | (np.asarray(lags) > stop + 1e-10)] = 0
+    return values
 
 
 def fit_poisson(y, exposure, design, prior_sd=2., max_iter=100, start=None):
@@ -121,8 +128,13 @@ def prepare(cfg, out):
         raise ValueError(f'Only {PROTOCOL} validation is supported')
     from src.experiments.tuning.trial_event_cv import assign_subblocks, partition_starts, partition_audit
     trials = assign_subblocks(trials, int(cfg.validation.n_blocks), int(cfg.validation.n_folds))
-    units = units.loc[units.ccf_acronym.isin(list(cfg.regions)) & units.decoder_label.isin(list(cfg.sorting))].copy()
-    units['region_order'] = units.ccf_acronym.map({name: i for i, name in enumerate(cfg.regions)})
+    units = units.loc[units.decoder_label.isin(list(cfg.sorting))].copy()
+    if cfg.regions is not None:
+        units = units.loc[units.ccf_acronym.isin(list(cfg.regions))].copy()
+    if units.empty:
+        raise ValueError('No units match the configured region and sorting filters')
+    regions = cfg.regions if cfg.regions is not None else sorted(units.ccf_acronym.dropna().unique())
+    units['region_order'] = units.ccf_acronym.map({name: i for i, name in enumerate(regions)}).fillna(len(regions))
     units = units.sort_values(['region_order', 'depth', 'id'], ascending=[True, False, True]).reset_index(drop=True)
     if not units.global_unit_id.is_unique or not units.global_unit_id.str.startswith(f'{cfg.animal}/{cfg.session}/').all():
         raise ValueError('Unit identity/session mismatch')

@@ -1,0 +1,5 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+source_trials: results/experiments/active_function/choice_outcome_psth_dec10_minus1_plus4_20ms_licking/trial_groups.csv
+output: results/experiments/active_function/lick_bout_duration_dec10
+bout_gap_s: 0.5
+histogram_bin_s: 0.1

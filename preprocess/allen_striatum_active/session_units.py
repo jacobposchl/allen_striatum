@@ -65,5 +65,9 @@ def annotate(source, target, item):
         group.attrs["site_mapping_error"] = str(error)
     group.create_dataset("tip_site_rank", data=ranks)
     group.create_dataset("resolved_peak_channel", data=peak)
+    from preprocess.allen_striatum_active.behavior_quality import compute_behavior_quality, write_behavior_quality
+    behavior_quality = compute_behavior_quality(target)
+    write_behavior_quality(target, behavior_quality)
     return dict(qc_pre_opto_pass=int((qc == 1).sum()), qc_pre_opto_fail=int((qc == 0).sum()),
-                qc_pre_opto_unavailable=int((qc == -1).sum()))
+                qc_pre_opto_unavailable=int((qc == -1).sum()),
+                default_qc_behavior_pass=int(behavior_quality['default_qc_behavior'].sum()))

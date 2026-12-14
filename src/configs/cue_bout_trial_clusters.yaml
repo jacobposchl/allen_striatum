@@ -1,0 +1,10 @@
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/cue_bout_preference
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/cue_bout_trial_clusters
+bottom_neurons: 5
+maximum_clusters: 4
+minimum_cluster_trials: 10
+minimum_cluster_fraction: 0.1
+response_start_s: -1.0
+response_stop_s: 3.0
+response_bin_s: 0.05
+response_smooth_sigma_s: 0.05

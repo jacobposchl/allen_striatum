@@ -1,0 +1,8 @@
+timing_source: results/experiments/neuron_tuning_profile/745502_2024-12-10/cue_timing_drift
+latent_source: results/experiments/population_forecast/all_sessions_sua_mua_1s_200ms_geometry_10epochs/cue_trial_latents/2024-12-10
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/cue_timing_drift/embedding_order
+device: cuda
+batch_size: 16
+cpu_threads: 4
+row_metric: cosine
+column_metric: euclidean

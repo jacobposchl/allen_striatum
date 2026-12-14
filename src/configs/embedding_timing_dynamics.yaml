@@ -1,0 +1,11 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+embedding_source: results/experiments/nuclr_3p5s_pilot/2026-10-27/165245_698434/contrastive_only_10epochs/multisession_trial_umap/dec10_apr09/dec10/cache
+pair_source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials/pairwise_correlations
+units: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_onset_timing_clusters_5min/units.csv
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials/pairwise_correlations/nuclr_embedding_dynamics
+minimum_active_trials: 3
+minimum_change_coverage: 0.7
+minimum_shared_changes: 20
+permutations: 4999
+depth_bin_um: 200.0
+seed: 271029

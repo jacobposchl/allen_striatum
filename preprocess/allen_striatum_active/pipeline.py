@@ -4,7 +4,7 @@
 # ///
 """Brainsets pipeline for the active Allen dynamic-foraging recordings.
 
-Retains all source data. Runtime readers use canonical Brainsets fields only.
+Writes compressed scientific arrays without embedding a second raw archive.
 The Python entry point also supports inventory, export, and validate commands.
 """
 import argparse
@@ -29,11 +29,12 @@ import numpy as np
 import pandas as pd
 
 from src.data.schema import SCHEMA_VERSION
-from src.data.io import require_compute
-from preprocess.allen_striatum_active.source_io import SourceArray, SourceGroup, open_source
+from src.data.io import ACTIVE_H5_ROOT, require_compute, resolve
+from preprocess.allen_striatum_active.source_io import open_source
 from preprocess.allen_striatum_active.utils import (
-    blocks, copy_tree, data_group, discover, hash_update, sidecars, source_identity,
+    blocks, data_group, discover, hash_update, normalized, sidecars, source_identity,
 )
+from preprocess.allen_striatum_active.recording_timing import recording_timing
 
 
 class Pipeline(BrainsetPipeline):
@@ -47,9 +48,7 @@ class Pipeline(BrainsetPipeline):
         return {k: v for k, v in manifest_item._asdict().items() if k != "Index"}
 
     def process(self, download_output):
-        summary = export_recording(download_output, self.processed_dir)
-        validate_export(summary["output"])
-        return summary
+        return export_recording(download_output, self.processed_dir)
 
 
 def implementation_digest():
@@ -62,38 +61,10 @@ def implementation_digest():
     return digest.hexdigest()
 
 
-def clock_metadata(item, source, metadata):
-    from preprocess.allen_striatum_active.source_timing import recording_clock, recording_numbers, place_recording, session_timing
-    path, asset = Path(item["source"]), Path(item["asset"])
-    info = dict(item, numbers=recording_numbers(path))
-    try:
-        info["clock"] = recording_clock(asset, path, source)
-    except (ValueError, KeyError, FileNotFoundError) as error:
-        info["clock"] = {"unavailable_reason": str(error)}
-    timing = session_timing(metadata.get("session.json", {}), 0) if metadata.get("session.json", {}).get("session_start_time") else None
-    info["session_timing"] = timing
-    info["session_offset_s"] = None
-    info["placement_method"] = "unavailable"
-    if "origin_s" in info["clock"]:
-        if info["numbers"] == (1, 1):
-            info.update(session_offset_s=0.0, placement_method="session_start_anchor")
-        elif timing:
-            candidates = [p for p in [*asset.glob("*.nwb"), *(asset / "nwb").glob("*.nwb")]
-                          if recording_numbers(p) == (1, 1)]
-            if len(candidates) == 1:
-                try:
-                    primary = recording_clock(asset, candidates[0], open_source(candidates[0]))
-                    offset, method = place_recording(info["clock"], primary, info["numbers"], timing)
-                    info.update(session_offset_s=offset, placement_method=method)
-                except (ValueError, KeyError, FileNotFoundError) as error:
-                    info["placement_method"] = str(error)
-    return info
-
-
-def availability(source):
+def availability(source, file):
     paths = {
         "units": "units/id", "trials": "intervals/trials/id",
-        "cue": "intervals/trials/goCue_start_time", "source_default_qc": "units/default_qc",
+        "cue": "intervals/trials/go_cue_start_time", "source_default_qc": "units/default_qc",
         "anatomy": "units/ccf_acronym", "cell_type": "units/predicted_cell_type",
         "waveforms": "units/waveform_mean", "opto": "stimulus/presentation/Opto Stim/start_time",
         "behavior": "processing/behavior", "lfp": "processing/ecephys/LFP",
@@ -104,6 +75,11 @@ def availability(source):
         if present and hasattr(source[path], "shape"):
             present = bool(np.prod(source[path].shape))
         result[name] = present
+    result["source_lfp_present"] = result["lfp"]
+    lfp = file.get("signals/processing/ecephys/LFP")
+    result["lfp"] = bool(lfp is not None and any(
+        isinstance(series, h5py.Group) and series.attrs.get("available", False)
+        and "data" in series and "timestamps" in series for series in lfp.values()))
     return result
 
 
@@ -129,30 +105,34 @@ def export_recording(item, output):
     # An exclusive per-recording lock prevents two runners replacing each other.
     lock = target.with_suffix(".lock")
     lock_fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    temporary = target.with_suffix(f".h5.partial.{os.getpid()}")
+    temporary = target.with_name(f".{target.stem}.partial.{os.getpid()}.h5")
     try:
         os.write(lock_fd, f"{socket.gethostname()} pid={os.getpid()}\n".encode())
         source = open_source(item["source"])
         sidecar_data = sidecars(item)
-        info = clock_metadata(item, source, sidecar_data)
+        info = recording_timing(source, item)
         with h5py.File(temporary, "w", libver="latest") as file:
             file.attrs.update(active_schema_version=SCHEMA_VERSION, complete=False,
                               source_identity=identity, implementation_sha256=implementation,
-                              created_utc=datetime.now(timezone.utc).isoformat(), compression="none")
-            checks = copy_tree(source, data_group(file, "source_nwb"))
-            preserved = SourceGroup(file["source_nwb"])
-            warnings = build(file, preserved, info, sidecar_data)
-            qc = annotate(preserved, file, info)
+                              created_utc=datetime.now(timezone.utc).isoformat(), compression="lzf+shuffle")
+            warnings = build(file, source, info, sidecar_data)
+            qc = annotate(source, file, info)
             provenance = data_group(file, "provenance")
-            provenance.attrs.update(recording_json=json.dumps(info), sidecars_json=json.dumps(sidecar_data),
-                                    array_checksums_json=json.dumps(checks), warnings_json=json.dumps(warnings),
-                                    availability_json=json.dumps(availability(preserved)),
+            provenance.attrs.update(recording_json=json.dumps(info), warnings_json=json.dumps(warnings),
+                                    availability_json=json.dumps(availability(source, file)),
                                     packages_json=json.dumps({k: version(k) for k in ("brainsets", "temporaldata", "zarr", "h5py", "numpy")}))
+            csv_path = Path(item["asset"]).parent / "all_tagged_units_stats.csv"
+            if csv_path.exists():
+                provenance.attrs.update(supplementary_csv=csv_path.name,
+                                        supplementary_csv_sha256=hashlib.sha256(csv_path.read_bytes()).hexdigest(),
+                                        supplementary_csv_policy="Separate supplied analysis table; not used to filter units")
             summary = {k: item[k] for k in ("id", "animal", "session", "recording")}
-            summary.update(n_units=len(preserved["units/id"]) if "units/id" in preserved else 0,
-                           n_spikes=len(preserved["units/spike_times"]) if "units/spike_times" in preserved else 0,
-                           n_trials=len(preserved["intervals/trials/id"]) if "intervals/trials/id" in preserved else 0,
-                           source_arrays_verified=len(checks), **availability(preserved), **qc,
+            summary.update(n_units=len(source["units/id"]) if "units/id" in source else 0,
+                           n_spikes=len(source["units/spike_times"]) if "units/spike_times" in source else 0,
+                           n_trials=len(source["intervals/trials/id"]) if "intervals/trials/id" in source else 0,
+                           **availability(source, file), **qc,
+                           recording_segments=len(info["recording_intervals"]),
+                           timing_corrections=len(info["timing_corrections"]),
                            clock_available="origin_s" in info["clock"], warnings=warnings)
             provenance.attrs["summary_json"] = json.dumps(summary)
             file.flush()
@@ -168,6 +148,11 @@ def export_recording(item, output):
         with h5py.File(temporary, "r+") as file:
             file.attrs["complete"] = True
             file.flush()
+        validation = validate_export(temporary)
+        summary["source_arrays_verified"] = validation["arrays_verified"]
+        with h5py.File(temporary, "r+") as file:
+            file["provenance"].attrs["summary_json"] = json.dumps(summary)
+            file.attrs["validation"] = "passed"
         with temporary.open("rb") as handle:
             os.fsync(handle.fileno())
         temporary.replace(target)
@@ -179,24 +164,33 @@ def export_recording(item, output):
 
 
 def validate_export(path):
-    """Independently compare canonical fields and archive values on a CPU node."""
+    """Compare retained scientific arrays directly with their raw Zarr sources."""
     require_compute()
     with h5py.File(path, "r") as file:
         if file.attrs.get("active_schema_version") != SCHEMA_VERSION or not file.attrs.get("complete", False):
             raise ValueError(f"Incomplete or unsupported active Brainsets export: {path}")
-        checks = json.loads(file["provenance"].attrs["array_checksums_json"])
-        for check in checks:
-            group = file["source_nwb/" + check["path"]]
-            array = SourceArray(group)
+        info = json.loads(file["provenance"].attrs["recording_json"])
+        source = open_source(info["source"])
+        checks = []
+        file.visititems(lambda name, obj: checks.append(obj) if isinstance(obj, h5py.Dataset)
+                        and "source_sha256" in obj.attrs else None)
+        for dataset in checks:
+            array = source[dataset.attrs["source_path"]]
+            if array.shape != dataset.shape:
+                raise ValueError(f"Array shape mismatch: {dataset.name}")
             digest = hashlib.sha256()
-            values = group["values"].asstr() if array.dtype.kind in "OU" else group["values"]
             for selection in blocks(array):
-                hash_update(digest, values[selection if array.ndim else 0])
-            if digest.hexdigest() != check["sha256"] or digest.hexdigest() != group.attrs["sha256"]:
-                raise ValueError(f"Array checksum mismatch: {path}: {check['path']}")
-            if list(array.shape) != check["shape"] or array.dtype.str != check["dtype"]:
-                raise ValueError(f"Array metadata mismatch: {check['path']}")
-        source = SourceGroup(file["source_nwb"])
+                expected = normalized(array[selection])
+                actual = dataset.asstr()[selection] if array.dtype.kind in "OU" else dataset[selection]
+                equal = (np.array_equal(expected, actual, equal_nan=True) if expected.dtype.kind in "fc"
+                         else np.array_equal(expected, actual))
+                if not equal:
+                    raise ValueError(f"Source/output mismatch: {dataset.name}")
+                hash_update(digest, actual)
+            if digest.hexdigest() != dataset.attrs["source_sha256"]:
+                raise ValueError(f"Array checksum mismatch: {dataset.name}")
+        if "source_nwb" in file:
+            raise ValueError("Schema 3 must not embed the raw NWB archive")
         if "units/id" in source:
             ids = source["units/id"][:]
             if not np.array_equal(ids, file["units/source_id"][:]):
@@ -223,12 +217,24 @@ def validate_export(path):
         if "intervals/trials/id" in source:
             if not np.array_equal(file["trials/id"][:], source["intervals/trials/id"][:]):
                 raise ValueError("Trial ID mismatch")
+            for output_name, source_name in (("start", "start_time"), ("end", "stop_time")):
+                if not np.array_equal(file[f"trials/{output_name}"][:], source[f"intervals/trials/{source_name}"][:]):
+                    raise ValueError("Trial boundary mismatch")
         from preprocess.allen_striatum_active.session_extractor import EVENT_PATHS
         for name, source_path in EVENT_PATHS.items():
             if source_path in source:
                 if not np.array_equal(file[f"events/{name}/timestamps"][:], source[source_path][:], equal_nan=True):
                     raise ValueError(f"Canonical/source event mismatch: {name}")
         result = json.loads(file["provenance"].attrs["summary_json"])
+        from src.data.recording import Recording
+        from src.data.task import read_trials
+        with Recording(path) as recording:
+            trials = read_trials(recording, info["clock"]["origin_s"])
+            if len(trials) != result["n_trials"]:
+                raise ValueError("Runtime trial count mismatch")
+            expected_intervals = np.asarray(info["recording_intervals"])
+            if not np.array_equal(recording.intervals("full"), expected_intervals):
+                raise ValueError("Runtime neural coverage mismatch")
         from preprocess.allen_striatum_active.signal_domains import validate_signal_domains
         result["signal_domain_views_verified"] = validate_signal_domains(file)
         result.update(path=str(path), validation="passed", arrays_verified=len(checks), bytes=Path(path).stat().st_size)
@@ -236,10 +242,10 @@ def validate_export(path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Lossless active Brainsets preprocessing")
+    parser = argparse.ArgumentParser(description="Compressed active Brainsets scientific-data export")
     parser.add_argument("command", choices=("inventory", "export", "validate"))
     parser.add_argument("--raw-root", type=Path)
-    parser.add_argument("--output", type=Path, default=Path("data/processed/active"))
+    parser.add_argument("--output", type=Path, default=resolve(ACTIVE_H5_ROOT))
     parser.add_argument("--recording", action="append", help="Exact recording ID; repeat to select several")
     parser.add_argument("--workers", type=int, default=2)
     args = parser.parse_args()
@@ -253,7 +259,11 @@ def main():
         for path in paths:
             results.append(validate_export(path))
             print(f"validated: {path.name}", flush=True)
-        (args.output / "validation_report.json").write_text(json.dumps(results, indent=2) + "\n")
+        keys = sorted({key for result in results for key in result})
+        with (args.output / "validation_report.csv").open("w", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=keys)
+            writer.writeheader()
+            writer.writerows(results)
         return
     if args.raw_root is None:
         parser.error("--raw-root is required for inventory and export")
@@ -283,14 +293,13 @@ def main():
             results.append(row)
             print(f"{row['status']}: {row['id']}" + ("\n" + row["error"] if "error" in row else ""), flush=True)
             # A crash still leaves a readable report of finished records.
-            temporary = args.output / "export_report.json.tmp"
-            temporary.write_text(json.dumps(sorted(results, key=lambda r: r["id"]), indent=2) + "\n")
-            temporary.replace(args.output / "export_report.json")
-    keys = sorted({k for r in results for k in r})
-    with (args.output / "export_report.csv").open("w") as handle:
-        writer = csv.DictWriter(handle, fieldnames=keys)
-        writer.writeheader()
-        writer.writerows(sorted(results, key=lambda r: r["id"]))
+            temporary = args.output / "export_report.csv.tmp"
+            keys = sorted({k for r in results for k in r})
+            with temporary.open("w", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=keys)
+                writer.writeheader()
+                writer.writerows(sorted(results, key=lambda r: r["id"]))
+            temporary.replace(args.output / "export_report.csv")
     if any(r["status"] == "failed" for r in results):
         raise SystemExit(1)
 

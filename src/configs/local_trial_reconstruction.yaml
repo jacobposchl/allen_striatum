@@ -1,0 +1,31 @@
+data_run: results/experiments/trial_reconstruction/all_sessions_fixed_identity_2s_20ms_geometry_10epochs
+output: results/experiments/trial_reconstruction/all_sessions_local8_population32_2s_20ms_geometry_10epochs
+epochs: 10
+batch_size: 8
+device: cuda
+cpu_threads: 4
+seed: 0
+seconds_each_side: 1.0
+bin_size_s: 0.02
+model:
+  time_bins: 100
+  bins_per_latent: 5
+  dim: 128
+  heads: 4
+  dropout: 0.1
+  state_dim: 32
+  local_dim: 8
+  local_token_dim: 8
+optimizer:
+  learning_rate: 0.0003
+  weight_decay: 0.001
+  grad_clip: 1.0
+geometry:
+  population_weight: 0.1
+  local_weight: 0.1
+  margin: 0.1
+  min_harm_gap: 0.001
+  warmup_epochs: 1
+  chunk_size: 4
+evaluation:
+  geometry_trials_per_session: 32

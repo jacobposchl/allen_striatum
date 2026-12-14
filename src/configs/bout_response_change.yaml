@@ -1,0 +1,8 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_onset_timing_clusters_5min/psth_minus1_to_plus3s
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_onset_timing_clusters_5min/psth_minus1_to_plus3s/response_change
+trials_per_group: 10
+early_late_fraction: 0.3333333333333333
+bin_size_s: 0.05
+smooth_bins: 3
+color_percentile: 99

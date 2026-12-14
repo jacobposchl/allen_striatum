@@ -1,0 +1,4 @@
+source: results/experiments/population_forecast/all_regions_fixed_nuclr_geometry_10epochs
+session: 745502_2024-12-10_12-06-14
+output: results/experiments/population_forecast/all_regions_fixed_nuclr_geometry_10epochs/trial_similarity/dec10
+dpi: 200

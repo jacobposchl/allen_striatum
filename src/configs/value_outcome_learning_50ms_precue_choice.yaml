@@ -1,0 +1,29 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/value_outcome_learning_50ms_precue_choice
+regions: [CP, ACB]
+unit_filters: {}
+behavior_training_fraction: 0.4
+behavior_starts: 12
+behavior_iterations: 1000
+initial_value: 0.5
+history_lags: 5
+pre_anchor: go_cue
+post_anchor: choice
+pre_window_s: [-1.0, 0.0]
+post_window_s: [0.0, 1.0]
+baseline_from_cue_s: [-1.9, -1.0]
+bin_size_s: 0.05
+minimum_trials: 80
+minimum_outcome_trials: 15
+minimum_mean_rate_hz: 0.0
+minimum_next_transitions: 60
+minimum_next_switches: 8
+block_trials: 10
+folds: 5
+purge_trials: 2
+ridge_penalty: 10.0
+logistic_c: 0.1
+null_samples: 19999
+fdr: 0.05
+seed: 20261115
+cpu_threads: 4

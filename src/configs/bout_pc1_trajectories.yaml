@@ -1,0 +1,5 @@
+pca_config: src/configs/bout_onset_offset_maps.yaml
+change_config: src/configs/condition_bout_response_change.yaml
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_onset_offset_maps_finite_drift/pc1_trajectories
+rolling_trials: 5
+color_percentile: 99.0

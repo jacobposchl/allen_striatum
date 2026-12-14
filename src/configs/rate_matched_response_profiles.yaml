@@ -1,0 +1,6 @@
+source: results/cue_response_geometry_100ms
+output: results/cue_response_geometry_100ms/pca_comparison/rate_matched_profiles
+representation: scaled
+components: [1, 2, 3, 4]
+score_quantiles: [0.25, 0.75]
+maximum_rate_ratio: 1.1

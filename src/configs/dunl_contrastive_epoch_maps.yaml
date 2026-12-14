@@ -1,0 +1,13 @@
+source: results/experiments/dunl_selected8/hybrid_contrastive_60epochs
+output: results/experiments/dunl_selected8/hybrid_contrastive_60epochs/epoch_maps
+epochs: [10, 20, 30, 40, 50, 60]
+reference_epoch: 60
+seed: 318
+cpu_threads: 2
+clustering:
+  neighbors: 20
+  resolution: 1.0
+umap:
+  pca_dimensions: 32
+  neighbors: 30
+  min_dist: 0.3

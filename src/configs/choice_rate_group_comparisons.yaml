@@ -1,0 +1,9 @@
+source_results: results/experiments/choice_rate_ols
+output: results/experiments/choice_rate_ols/group_comparisons
+unit_filters: {}
+bootstrap_samples: 10000
+seed: 20261118
+confidence_level: 0.95
+minimum_animals_for_interval: 3
+signed_log_linear_threshold: 1.0
+dpi: 200

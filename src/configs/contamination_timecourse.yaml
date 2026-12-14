@@ -1,0 +1,10 @@
+recording_root: /home/jposchl/data/processed/allen_striatum
+output: results/experiments/contamination_timecourse
+regions: [CP, ACB]
+tagged_labels: [D1, D2]
+bin_seconds: 5.0
+isi_threshold_seconds: 0.0015
+unit_filters:
+  sorting: [sua, mua]
+  require_default_qc: false
+  require_drift_ptp: false

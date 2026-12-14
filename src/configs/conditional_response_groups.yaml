@@ -1,0 +1,9 @@
+source: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+output: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/conditional_response_groups
+trial_groups: 6
+response_groups: 6
+seed: 42
+cpu_threads: 4
+bootstrap_samples: 1000
+stability_repeats: 10
+dpi: 170

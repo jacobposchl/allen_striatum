@@ -1,0 +1,11 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_onset_timing_clusters_5min
+row_order: results/experiments/neuron_tuning_profile/745502_2024-12-10/pooled_bout_response_timing/row_order.csv
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_correlations
+bin_size_s: 0.1
+response_start_s: -0.5
+response_stop_s: 3.0
+smooth_sigma_s: 0.1
+event_sigma_s: 0.1
+rolling_trials: 20
+minimum_trials: 10

@@ -1,0 +1,6 @@
+source: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials
+output: results/experiments/neuron_tuning_profile/745502_2024-12-10/bout_event_peak_timing/rolling_5trials/transition_sequences/band_likelihood
+minimum_neurons: 50
+task_prior_strength: 10
+shuffles: 1000
+seed: 20261028

@@ -1,0 +1,14 @@
+source_results: results/experiments/tuning/pre_opto_rate_stability
+firing_rate_results: results/experiments/tuning/all_recordings_5minute_firing_rates
+output: results/experiments/tuning/pre_opto_rate_stability/smoothed_session_scales
+fine_bin_seconds: 0.2
+smoothing_minutes: 5
+# Sample the rolling curve every two seconds for rendering; source bins remain 200 ms.
+display_step_seconds: 2
+rate_scale: hz
+rate_color_transform: log1p
+rate_log_offset_hz: 0.1
+session_rate_scale: true
+rate_upper_percentile: 99
+pre_opto: true
+dpi: 180

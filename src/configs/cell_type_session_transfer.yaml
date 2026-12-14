@@ -1,0 +1,10 @@
+source_model: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs
+source_decoding: results/experiments/trial_reconstruction/dec10_learned_static_distributed_validation_100epochs/cell_type_decoding
+target_model: results/experiments/trial_reconstruction/mar31_frozen_dec10_cell_type_transfer_100epochs
+output: results/experiments/trial_reconstruction/mar31_frozen_dec10_cell_type_transfer_100epochs/cell_type_transfer
+device: cuda
+cpu_threads: 4
+seed: 42
+source_folds: 5
+regularization: [0.001, 0.01, 0.1, 1.0]
+dpi: 180

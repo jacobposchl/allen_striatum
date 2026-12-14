@@ -1,0 +1,9 @@
+recording: 745502/2024-12-10_12-06-14/experiment1_recording1
+output: results/experiments/active_function/choice_outcome_psth_dec10_minus1_plus4_20ms_licking
+sorting: [sua, mua]
+depth_ascending: false
+reference_window_s: [-2.0, 3.0]
+display_window_s: [-1.0, 4.0]
+baseline_s: [-1.0, -0.2]
+bin_size_s: 0.02
+color_quantile: 0.99

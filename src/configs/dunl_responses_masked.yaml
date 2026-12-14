@@ -1,0 +1,4 @@
+output: results/experiments/dunl_responses_masked
+training_mode: masked_prediction
+background: unit_psth
+reconstruction_run: results/experiments/dunl_responses

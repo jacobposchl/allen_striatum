@@ -1,0 +1,8 @@
+source: results/experiments/dunl_shape_umap
+reconstructions: results/cache/dunl_shape_states/reconstructions.npz
+output: results/experiments/dunl_region_enrichment
+comparison: region
+neighborhood_trials: 100
+permutations: 5000
+permutation_batch_size: 200
+seed: 119

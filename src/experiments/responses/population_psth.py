@@ -188,11 +188,12 @@ def plot(cfg, out, units, regions, trials, edges, psth, relative, behavior, limi
 
 
 def _plot_view(cfg, out, units, regions, trials, edges, psth, relative, behavior, limits,
-               suffix='', show_depth_label=True, shared_lick_trace=False):
+               suffix='', show_depth_label=True, shared_lick_trace=False,
+               modes=('overview', 'rate_hz', 'relative_change'), condition_title=None):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    from matplotlib.colors import to_rgba
+    from matplotlib.colors import to_rgba, Normalize, FuncNorm
     from matplotlib.patches import Patch
     n = len(units)
     labels = list(dict.fromkeys(units.label))
@@ -201,6 +202,8 @@ def _plot_view(cfg, out, units, regions, trials, edges, psth, relative, behavior
     strips = np.array([to_rgba(palette[x]) for x in units.label])[:, None, :]
     region_indices = units.groupby('region', sort=False).region_order.first().reindex(regions.index).to_numpy(int)
     region_colors = plt.get_cmap('tab10')(region_indices % 10)
+    mixed_regions = cfg.get('row_order') == 'response_shape'
+    region_palette = dict(zip(regions.index, region_colors))
     centers = .5*(regions.first_row.to_numpy()+regions.last_row.to_numpy()+1)
     label_y = centers.copy()
     gap = max(12, n*.035)
@@ -212,17 +215,23 @@ def _plot_view(cfg, out, units, regions, trials, edges, psth, relative, behavior
             label_y[j] = min(label_y[j], label_y[j+1]-gap)
     figures = []
     with plt.rc_context(STYLE):
-        for mode in ['overview', 'rate_hz', 'relative_change']:
+        for mode in modes:
             panels = ['rate_hz', 'relative_change'] if mode == 'overview' else [mode]
             fig = plt.figure(figsize=(13.5 if len(panels)==2 else 8, 10), layout='constrained')
             grid = fig.add_gridspec(3, 2+len(panels), height_ratios=[1.3 if shared_lick_trace else .9, 8, .3],
-                                   width_ratios=[1.3, .12]+[5]*len(panels))
+                                   width_ratios=[.12 if mixed_regions else 1.3, .12]+[5]*len(panels))
             region_ax = fig.add_subplot(grid[1, 0])
             region_ax.set(xlim=(0, 1), ylim=(n, 0)); region_ax.axis('off')
             if show_depth_label:
                 region_ax.text(-.30, .5, str(cfg.depth_axis_label), transform=region_ax.transAxes,
                                rotation=270, ha='center', va='center', fontsize=9, color='#64748B')
+            if mixed_regions:
+                region_strips = np.array([region_palette[name] for name in units.region])[:, None, :]
+                region_ax.imshow(region_strips, aspect='auto', interpolation='nearest', extent=(0, 1, n, 0))
+                region_ax.set_title('Region', fontsize=9, pad=6, rotation=90)
             for j, ((name, r), y) in enumerate(zip(regions.iterrows(), label_y)):
+                if mixed_regions:
+                    continue
                 a, b = r.first_row, r.last_row+1
                 region_ax.plot([.96, .96], [a, b], color=region_colors[j], lw=4, solid_capstyle='butt')
                 region_ax.plot([.80, .92], [y, (a+b)/2], color='#9AA7B8', lw=.7)
@@ -256,17 +265,35 @@ def _plot_view(cfg, out, units, regions, trials, edges, psth, relative, behavior
                     values, cmap, low, high = relative, plt.get_cmap('RdBu_r').copy(), -limits[panel], limits[panel]
                     title, color_label = 'Within-neuron response', 'Δ firing / unit mean'
                 cmap.set_bad('#D4D9E1')
+                norm = Normalize(vmin=low, vmax=high)
+                log_rate = panel == 'rate_hz' and cfg.get('rate_color_transform') == 'log1p'
+                if log_rate:
+                    offset = float(cfg.rate_log_offset_hz)
+                    if offset <= 0:
+                        raise ValueError('The log color offset must be positive.')
+                    norm = FuncNorm((lambda x: np.log1p(x / offset),
+                                     lambda x: offset * np.expm1(x)), vmin=0, vmax=high)
+                    color_label = 'Firing rate (Hz; log color scale)'
                 im = ax.imshow(values, aspect='auto', interpolation='nearest', extent=(edges[0], edges[-1], n, 0),
-                               cmap=cmap, vmin=low, vmax=high, rasterized=True)
+                               cmap=cmap, norm=norm, rasterized=True)
                 ax.axvline(0, color='#C9D2DF', lw=.8, ls='--')
                 for boundary in regions.last_row.iloc[:-1]+1:
-                    ax.axhline(boundary, color='white', lw=.7)
+                    if not mixed_regions:
+                        ax.axhline(boundary, color='white', lw=.7)
                 ax.set(xlabel='Time from go cue (s)', yticks=[], xlim=(edges[0], edges[-1]))
                 (ax if shared_lick_trace else top).set_title(title, fontsize=12)
                 for spine in ax.spines.values(): spine.set_visible(False)
-                fig.colorbar(im, cax=color_ax, orientation='horizontal', extend='neither', label=color_label)
-            fig.suptitle(f'{cfg.animal} · {str(cfg.session)[:10]} · {len(units)} units · {len(trials)} trials · {1000*float(cfg.bin_size_s):g} millisecond bins', fontsize=13)
+                bar = fig.colorbar(im, cax=color_ax, orientation='horizontal', extend='neither', label=color_label)
+                if log_rate:
+                    ticks = [v for v in [0, .1, 1, 10, 50, 100] if v <= high]
+                    bar.set_ticks(ticks, labels=[f'{v:g}' for v in ticks])
+            heading = f'{cfg.animal} · {str(cfg.session)[:10]} · {len(units)} units · {len(trials)} trials · {1000*float(cfg.bin_size_s):g} millisecond bins'
+            if condition_title:
+                heading = condition_title + '\n' + heading
+            fig.suptitle(heading, fontsize=13)
             handles = [Patch(color=palette[label], label=label) for label in ['D1', 'D2', 'Unlabeled'] if label in palette]
+            if mixed_regions:
+                handles = [Patch(color=color, label=name) for name, color in region_palette.items()] + handles
             fig.legend(handles=handles, loc='outside lower center', ncol=len(handles), fontsize=9)
             name = f'population_psth_{mode}{suffix}.png'
             fig.savefig(out/name, dpi=220, bbox_inches='tight')
