@@ -6,7 +6,7 @@ from .observations import contacts, measure_speed
 from .transitions import cells, fixed
 
 
-def run(s, tests):
+def run(s, tests, pair_check=None):
     t = s.t
     block = tests.b
     local = t.stored_trial_index % tests.block
@@ -49,6 +49,10 @@ def run(s, tests):
         s.units['preference'+key] = weights.sum(axis=0)
         t['trained'+key] = fit
         tests.test('lick_preference'+key, y*direction, test & lick, u, nuisance)
+        if pair_check is not None:
+            if counts.min() >= 8:
+                pair_check(s, tests, x, direction, key)
+            continue
         if counts.min() < 8:
             continue
         controls = adjust + fixed(block, x)

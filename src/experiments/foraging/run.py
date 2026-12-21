@@ -19,12 +19,16 @@ from src.data.io import ACTIVE_H5_ROOT, require_compute
 from src.data.recording import Recording
 from src.data.unit_filters import load_unit_filters
 from . import timing, history, consumption, cue, latency, transitions, stopping, cue_pairs
-from . import preference, pause, isolated
+from . import preference, pause, isolated, gradient, cue_clock, overlap
 from .checks import check_reference, self_test
 from .contrasts import Contrasts
 from .observations import Session
 
 TASKS = {
+    'overlap': (overlap, 'CP', 'signed_hz', ['local', 'latency', 'reward', 'previous_window', 'positive']),
+    'gradient': (gradient, 'ACB', 'signed_hz', ['prior_trend', 'before', 'after', 'trend', 'region_delta']),
+    'cue_clock': (cue_clock, 'ACB', 'signed_hz',
+                  ['clock_0', 'clock_remote', 'clock_dip', 'clock_absolute', 'long_0']),
     'preference': (preference, 'CP', 'signed_hz', ['coming_early', 'coming', 'past', 'one_ahead']),
     'pause': (pause, 'ACB', 'signed_hz', ['earlier_change', 'before', 'after', 'rebound', 'alternate']),
     'isolated': (isolated, 'ACB', 'signed_hz', ['isolated', 'before', 'after', 'silent', 'prior_only']),
@@ -93,7 +97,11 @@ def plot_mice(table, group, metric, names, root):
                   strict_change='Strict history', coming_early='Upcoming · early', coming='Upcoming · late',
                   past='Previous · late', one_ahead='Next trial', earlier_change='Earlier change',
                   before='Before', after='After', rebound='Stop − continue', alternate='Other baseline',
-                  isolated='Isolated miss', silent='Longer silence', prior_only='Prior response')
+                  isolated='Isolated miss', silent='Longer silence', prior_only='Prior response',
+                  local='Local pair', latency='Latency pair', reward='Prior reward', previous_window='Earlier',
+                  positive='At lick', prior_trend='Earlier change', trend='Stop − continue',
+                  region_delta='ACB − CP', clock_0='At cue', clock_remote='Distant baseline',
+                  clock_dip='Pre-cue dip', clock_absolute='Absolute rate', long_0='Longer silence')
     if selected.empty:
         return
     animals = sorted(table.mouse.unique())
@@ -175,6 +183,8 @@ def run(args):
     if not tests.units:
         pd.DataFrame(tests.audit).to_csv(root/'eligibility.csv', mode='x', index=False)
         raise ValueError('No supported contrast. Inspect trial audit.')
+    if hasattr(module, 'finish'):
+        module.finish(tests)
     tables = tests.summarize()
     for name, frames in tests.extra.items():
         tables[name] = pd.concat(frames)
