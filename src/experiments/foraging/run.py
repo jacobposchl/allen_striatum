@@ -19,12 +19,14 @@ from src.data.io import ACTIVE_H5_ROOT, require_compute
 from src.data.recording import Recording
 from src.data.unit_filters import load_unit_filters
 from . import timing, history, consumption, cue, latency, transitions, stopping, cue_pairs
-from . import preference, pause, isolated, gradient, cue_clock, overlap
+from . import preference, pause, isolated, gradient, cue_clock, overlap, scaling, vigor
 from .checks import check_reference, self_test
 from .contrasts import Contrasts
 from .observations import Session
 
 TASKS = {
+    'scaling': (scaling, 'ACB', 'signed_hz', ['partial', 'antecedent', 'trimmed', 'cp_partial', 'paired_delta']),
+    'vigor': (vigor, 'ACB', 'signed_hz', ['fast', 'slow', 'fast_minus_slow', 'response_only']),
     'overlap': (overlap, 'CP', 'signed_hz', ['local', 'latency', 'reward', 'previous_window', 'positive']),
     'gradient': (gradient, 'ACB', 'signed_hz', ['prior_trend', 'before', 'after', 'trend', 'region_delta']),
     'cue_clock': (cue_clock, 'ACB', 'signed_hz',
@@ -101,7 +103,10 @@ def plot_mice(table, group, metric, names, root):
                   local='Local pair', latency='Latency pair', reward='Prior reward', previous_window='Earlier',
                   positive='At lick', prior_trend='Earlier change', trend='Stop − continue',
                   region_delta='ACB − CP', clock_0='At cue', clock_remote='Distant baseline',
-                  clock_dip='Pre-cue dip', clock_absolute='Absolute rate', long_0='Longer silence')
+                  clock_dip='Pre-cue dip', clock_absolute='Absolute rate', long_0='Longer silence',
+                  partial='Rate adjusted', antecedent='Earlier change', trimmed='Lower 80%',
+                  cp_partial='CP adjusted', paired_delta='ACB − CP', fast='Fast − miss',
+                  slow='Slow − miss', fast_minus_slow='Fast − slow', response_only='Choices only')
     if selected.empty:
         return
     animals = sorted(table.mouse.unique())
