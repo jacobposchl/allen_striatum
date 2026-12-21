@@ -146,6 +146,24 @@ def levels(root):
     return len(rec), len(mice), len(summary)
 
 
+def check_alignment(directory, trials):
+    rows = read_csv(directory, 'scores')
+    rec = read_csv(directory, 'recordings')
+    for (session, group, parity), subset in rows.groupby(['session', 'group', 'test_parity']):
+        t = trials[trials.session == session].set_index('stored_trial_index')
+        left, right = t.loc[subset.fast_id], t.loc[subset.slow_id]
+        assert len(set(subset.fast_id) | set(subset.slow_id)) == 2*len(subset)
+        assert np.all((left.index//20) % 2 == parity)
+        np.testing.assert_array_equal(left.index//20, right.index//20)
+        np.testing.assert_array_equal(left.side, right.side)
+        assert left.rt.le(.2).all() and right.rt.ge(.2).all()
+        name = 'clock' if parity == 1 else 'swap_clock'
+        saved = rec[(rec.session == session) & (rec.group == group) & (rec.test == name)]
+        assert len(saved) == 1
+        np.testing.assert_allclose(saved.signed_error_hz2.iloc[0],
+                                   (subset.lick_gain-subset.cue_gain).mean(), atol=2e-5)
+
+
 def compare_slope(s, task, inputs, output):
     name = TARGETS[task]
     trials, coefficients, audit = inputs
@@ -234,7 +252,7 @@ def verify(args, root, disk_guard):
         print('Reading', job, flush=True)
         settings = json.loads((directory/'settings.json').read_text())
         assert settings['job'] == job and settings['inputs'] == str(ACTIVE_H5_ROOT)
-        assert settings['block'] == 20 and settings['seed'] == 20261221
+        assert settings['block'] in (20, 40) and settings['seed'] == 20261221
         task = settings['task']
         u, t = [read_csv(directory, key) for key in ('units', 'trials')]
         assert len(u) == 856 and len(t) == 5196 and u.global_unit_id.is_unique
@@ -252,12 +270,19 @@ def verify(args, root, disk_guard):
             with Image.open(png) as image:
                 image.verify()
         rec, mice, summaries = levels(directory)
+        if task == 'alignment':
+            check_alignment(directory, t)
+        if task == 'laterality':
+            table = read_csv(directory, 'recordings')
+            paired = table[table.test.isin(['omitted', 'rewarded']) & table.group.eq('all')]
+            sides = u[['session', 'hemisphere']].drop_duplicates()
+            write(paired.merge(sides, on='session', validate='many_to_one'), root, 'laterality_support')
         if task in TARGETS:
             assert task not in data and settings['gap'] == .5
             data[task] = (t, read_csv(directory, 'coefficients'), read_csv(directory, 'eligibility'))
         elif task == 'latency':
             lags[settings['gap']] = read_csv(directory, 'lags')
-        ledger.append(dict(job=job, task=task, gap=settings['gap'], png=png.exists(),
+        ledger.append(dict(job=job, task=task, gap=settings['gap'], block=settings['block'], png=png.exists(),
                            recordings=rec, mice=mice, summaries=summaries,
                            assignments=paired_audit(t, settings['block']),
                            summary_sha256=digest(directory/'summary.csv')))
