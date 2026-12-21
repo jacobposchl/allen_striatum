@@ -171,6 +171,13 @@ def run(args):
     write_json(root/'settings.json', cfg)
     self_test()
     print('Synthetic checks passed', flush=True)
+    if args.task == 'audit':
+        from .audit import verify
+        verify(args, root, disk_guard)
+        print('Allocated output bytes', disk_guard(root, args.reserve), flush=True)
+        write_json(root.parent/'eden-result.json', dict(artifactId='foraging-'+job,
+                                                       resolvedConfig='output/foraging/settings.json'))
+        return
     module, group, metric, snapshot = TASKS[args.task]
     tests = Contrasts(args.seed, args.block, args.repeats)
     tests.balance = []
@@ -241,7 +248,8 @@ def run(args):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('task', choices=TASKS)
+    parser.add_argument('task', choices=[*TASKS, 'audit'])
+    parser.add_argument('--jobs', nargs='*')
     parser.add_argument('--deadline', required=True)
     parser.add_argument('--reserve', type=int, default=10*1024**3)
     parser.add_argument('--gap', type=float, choices=[.35, .5, .7], default=.5)
