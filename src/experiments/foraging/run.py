@@ -18,12 +18,13 @@ from omegaconf import OmegaConf
 from src.data.io import ACTIVE_H5_ROOT, require_compute
 from src.data.recording import Recording
 from src.data.unit_filters import load_unit_filters
-from . import timing, history, consumption, cue
+from . import timing, history, consumption, cue, latency
 from .checks import check_reference, self_test
 from .contrasts import Contrasts
 from .observations import Session
 
 TASKS = {
+    'latency': (latency, 'all', 'lag_gain', ['first_lag', 'cue_lag', 'control_lag']),
     'timing': (timing, 'all', 'signed_hz', ['choice', 'raw', 'matched', 'long_choice', 'long_offset']),
     'history': (history, 'CP', 'product_hz2', ['prior', 'quiet', 'no_upcoming', 'upcoming']),
     'consumption': (consumption, 'ACB', 'signed_hz', ['recovery', 'suppression', 'offset', 'interior']),
@@ -73,7 +74,8 @@ def plot_mice(table, group, metric, names, root):
                   long_offset='Long · last', prior='Previous', quiet='Quiet', no_upcoming='No side control',
                   upcoming='Upcoming', recovery='Last − interior', suppression='Before last − baseline',
                   offset='Last', interior='Interior', engagement='Cue change', baseline='Pre-cue',
-                  negative_time='Pre-cue change')
+                  negative_time='Pre-cue change', first_lag='First lick', cue_lag='Go cue',
+                  control_lag='Before cue')
     if selected.empty:
         return
     animals = sorted(table.mouse.unique())
@@ -89,7 +91,8 @@ def plot_mice(table, group, metric, names, root):
                     label='Mouse mean' if i == 0 else None)
     ax.set_xlim(-.5, len(names)-.5)
     ax.set_xticks(range(len(names)), [labels[n] for n in names])
-    ax.set_ylabel(('Rate contrast (Hz)' if metric == 'signed_hz' else 'Split product (Hz²)'))
+    ax.set_ylabel({'signed_hz': 'Rate contrast (Hz)', 'product_hz2': 'Split product (Hz²)',
+                   'lag_gain': 'Held-out correlation gain'}[metric])
     ax.set_title({'CP': 'Caudoputamen', 'ACB': 'Nucleus accumbens', 'all': 'CP and ACB'}[group],
                  loc='left', fontsize=11)
     ax.set_axisbelow(True)
@@ -127,6 +130,7 @@ def run(args):
     module, group, metric, snapshot = TASKS[args.task]
     tests = Contrasts(args.seed, args.block, args.repeats)
     tests.balance = []
+    tests.extra = {}
     metadata, units, trials = [], [], []
     files = sorted(ACTIVE_H5_ROOT.glob('*.h5'))
     if len(files) != 11:
@@ -153,6 +157,15 @@ def run(args):
         pd.DataFrame(tests.audit).to_csv(root/'eligibility.csv', mode='x', index=False)
         raise ValueError('No supported contrast. Inspect trial audit.')
     tables = tests.summarize()
+    for name, frames in tests.extra.items():
+        tables[name] = pd.concat(frames)
+    if 'lags' in tables:
+        df = tables['lags'].merge(units[['global_unit_id', 'mouse']], on='global_unit_id',
+                                  validate='many_to_one')
+        means = df.groupby(['test', 'mouse', 'session']).lag_gain.mean()
+        expected = means.groupby(['test', 'mouse']).mean()
+        observed = tables['mice'].query("group == 'all' and metric == 'lag_gain'").set_index(['test', 'mouse'])
+        np.testing.assert_allclose(expected, observed.effect.reindex(expected.index), atol=1e-10)
     if tests.balance:
         tables['support'] = (pd.DataFrame(tests.balance) if isinstance(tests.balance[0], dict)
                              else pd.concat(tests.balance))
