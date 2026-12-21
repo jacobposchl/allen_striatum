@@ -73,7 +73,7 @@ class Session:
         self.t = t = t[['stored_trial_index', 'id', 'start_time', 'stop_time', 'goCue_start_time',
                          'animal_response', 'rewarded', 'reward_probabilityL', 'reward_probabilityR',
                          'auto_waterL', 'auto_waterR', 'choice_time', 'choice_lick_status', 'usable',
-                         'exclusion_reason', 'response_duration']].copy()
+                         'exclusion_reason', 'response_duration', 'outcome_time']].copy()
         t.rename(columns={'goCue_start_time': 'cue', 'choice_time': 'choice', 'animal_response': 'side',
                           'reward_probabilityL': 'pL', 'reward_probabilityR': 'pR'}, inplace=True)
         t['responded'] = t.side.isin([0, 1])

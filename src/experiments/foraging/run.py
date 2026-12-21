@@ -18,12 +18,18 @@ from omegaconf import OmegaConf
 from src.data.io import ACTIVE_H5_ROOT, require_compute
 from src.data.recording import Recording
 from src.data.unit_filters import load_unit_filters
-from . import timing, history, consumption, cue, latency
+from . import timing, history, consumption, cue, latency, transitions, stopping, cue_pairs
 from .checks import check_reference, self_test
 from .contrasts import Contrasts
 from .observations import Session
 
 TASKS = {
+    'transitions': (transitions, 'CP', 'signed_hz',
+                    ['previous_early', 'previous_late', 'previous_ramp', 'upcoming_ramp', 'unconditional']),
+    'stopping': (stopping, 'ACB', 'signed_hz',
+                 ['stop_change', 'pre_change', 'stop_before', 'stop_after', 'short_outcome']),
+    'cue_pairs': (cue_pairs, 'ACB', 'signed_hz',
+                  ['near_change', 'near_before', 'near_after', 'near_negative', 'strict_change']),
     'latency': (latency, 'all', 'lag_gain', ['first_lag', 'cue_lag', 'control_lag']),
     'timing': (timing, 'all', 'signed_hz', ['choice', 'raw', 'matched', 'long_choice', 'long_offset']),
     'history': (history, 'CP', 'product_hz2', ['prior', 'quiet', 'no_upcoming', 'upcoming']),
@@ -75,7 +81,12 @@ def plot_mice(table, group, metric, names, root):
                   upcoming='Upcoming', recovery='Last − interior', suppression='Before last − baseline',
                   offset='Last', interior='Interior', engagement='Cue change', baseline='Pre-cue',
                   negative_time='Pre-cue change', first_lag='First lick', cue_lag='Go cue',
-                  control_lag='Before cue')
+                  control_lag='Before cue', previous_early='Previous · early', previous_late='Previous · late',
+                  previous_ramp='Previous · Δ', upcoming_ramp='Upcoming · Δ', unconditional='No side control',
+                  stop_change='Stop − continue', pre_change='Earlier change', stop_before='Before stop',
+                  stop_after='After stop', short_outcome='Short · reward', near_change='Cue change',
+                  near_before='Before cue', near_after='After cue', near_negative='Earlier change',
+                  strict_change='Strict history')
     if selected.empty:
         return
     animals = sorted(table.mouse.unique())
