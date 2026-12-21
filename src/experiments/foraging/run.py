@@ -19,11 +19,15 @@ from src.data.io import ACTIVE_H5_ROOT, require_compute
 from src.data.recording import Recording
 from src.data.unit_filters import load_unit_filters
 from . import timing, history, consumption, cue, latency, transitions, stopping, cue_pairs
+from . import preference, pause, isolated
 from .checks import check_reference, self_test
 from .contrasts import Contrasts
 from .observations import Session
 
 TASKS = {
+    'preference': (preference, 'CP', 'signed_hz', ['coming_early', 'coming', 'past', 'one_ahead']),
+    'pause': (pause, 'ACB', 'signed_hz', ['earlier_change', 'before', 'after', 'rebound', 'alternate']),
+    'isolated': (isolated, 'ACB', 'signed_hz', ['isolated', 'before', 'after', 'silent', 'prior_only']),
     'transitions': (transitions, 'CP', 'signed_hz',
                     ['previous_early', 'previous_late', 'previous_ramp', 'upcoming_ramp', 'unconditional']),
     'stopping': (stopping, 'ACB', 'signed_hz',
@@ -86,7 +90,10 @@ def plot_mice(table, group, metric, names, root):
                   stop_change='Stop − continue', pre_change='Earlier change', stop_before='Before stop',
                   stop_after='After stop', short_outcome='Short · reward', near_change='Cue change',
                   near_before='Before cue', near_after='After cue', near_negative='Earlier change',
-                  strict_change='Strict history')
+                  strict_change='Strict history', coming_early='Upcoming · early', coming='Upcoming · late',
+                  past='Previous · late', one_ahead='Next trial', earlier_change='Earlier change',
+                  before='Before', after='After', rebound='Stop − continue', alternate='Other baseline',
+                  isolated='Isolated miss', silent='Longer silence', prior_only='Prior response')
     if selected.empty:
         return
     animals = sorted(table.mouse.unique())
@@ -104,7 +111,8 @@ def plot_mice(table, group, metric, names, root):
     ax.set_xticks(range(len(names)), [labels[n] for n in names])
     ax.set_ylabel({'signed_hz': 'Rate contrast (Hz)', 'product_hz2': 'Split product (Hz²)',
                    'lag_gain': 'Held-out correlation gain'}[metric])
-    ax.set_title({'CP': 'Caudoputamen', 'ACB': 'Nucleus accumbens', 'all': 'CP and ACB'}[group],
+    ax.set_title({'CP': 'Caudoputamen', 'ACB': 'Nucleus accumbens', 'all': 'CP and ACB',
+                  'ACB_difference': 'Nucleus accumbens · suppressed minus activated'}[group],
                  loc='left', fontsize=11)
     ax.set_axisbelow(True)
     ax.yaxis.grid(color='#d6dfe5', lw=.6)
@@ -196,7 +204,8 @@ def run(args):
         frame = tables[key]
         print(frame[(frame.group == group) & (frame.metric == metric) & frame.test.isin(snapshot)]
               .to_csv(index=False, float_format='%.6g'), flush=True)
-    plot_mice(tables['mice'], group, metric, snapshot, root)
+    plot_group = 'ACB_difference' if args.task == 'pause' else group
+    plot_mice(tables['mice'], plot_group, metric, snapshot, root)
     print('Allocated output bytes', disk_guard(root, args.reserve), flush=True)
     write_json(root.parent/'eden-result.json', dict(artifactId='foraging-'+job,
                                                    resolvedConfig='output/foraging/settings.json'))
