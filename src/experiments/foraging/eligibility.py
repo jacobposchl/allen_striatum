@@ -233,7 +233,9 @@ def verify(args, root, guard):
     names = []
     for task, name, region, pair, metric in ENDPOINTS:
         guard(root,args.reserve)
-        names.append(name)
+        column = 'first_lick' if name == 'choice' else name
+        assert column not in t
+        names.append(column)
         p = paths[task]
         data = read(p)
         pd.testing.assert_frame_equal(data[KEY], t[KEY], check_dtype=False)
@@ -242,7 +244,7 @@ def verify(args, root, guard):
         records = records[(records.test == name) & (records.group == region) & records[metric].notna()]
         audit = read(p, 'eligibility').query("test == @name").set_index('session')
         assert len(audit) == 11 and records.session.is_unique
-        t[name] = False
+        t[column] = False
         if pair:
             t[name+'_anchor'] = False
             t[name+'_mate'] = -1
@@ -266,7 +268,7 @@ def verify(args, root, guard):
             f['estimated'] = audit.loc[session,'status'] != 'insufficient'
             f['regional_metric'] = session in set(records.session)
             retained = f.all(axis=1)
-            t.loc[group.index,name] = retained.to_numpy()
+            t.loc[group.index,column] = retained.to_numpy()
             if pair:
                 t.loc[group.index,name+'_mate'] = partner.values
                 t.loc[group.index,name+'_anchor'] = orig['used_'+name].values
@@ -285,13 +287,13 @@ def verify(args, root, guard):
                                                                 if k not in ('mice','recordings')}))
             for tag, keep in [('included',retained), ('excluded',~retained)]:
                 profiles.append(dict(**row, subset=tag, **numbers(g[keep])))
-        g = t[t[name]]
+        g = t[t[column]]
         assert g.session.nunique() == len(records)
         summary.append(dict(test=name, group=region, metric=metric, **numbers(g)))
         for mouse,h in t.groupby('mouse'):
-            targets.append(dict(test=name, mouse=mouse, total=len(h), **numbers(h[h[name]])))
-        for tag, keep in [('included', t[name]), ('excluded', ~t[name]),
-                          ('other_same_recordings', ~t[name] & t.session.isin(g.session))]:
+            targets.append(dict(test=name, mouse=mouse, total=len(h), **numbers(h[h[column]])))
+        for tag, keep in [('included', t[column]), ('excluded', ~t[column]),
+                          ('other_same_recordings', ~t[column] & t.session.isin(g.session))]:
             profiles.append(dict(test=name,mouse='all',session='all',day='all',subset=tag,**numbers(t[keep])))
     save(root, 'flags', pd.concat(flags,ignore_index=True))
     save(root, 'rules', waterfall)
@@ -301,7 +303,7 @@ def verify(args, root, guard):
     save(root, 'profiles', profiles)
     save(root, 'totals', summary)
     save(root, 'trials', t)
-    plot(root,names,by_rec)
+    plot(root,names,by_rec.replace({'test': {'choice':'first_lick'}}))
     support, both, groups = [], [], []
     for a, b in combinations(names, 2):
         common = t[a] & t[b]
