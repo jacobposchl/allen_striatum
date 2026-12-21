@@ -187,8 +187,11 @@ def run(args):
     write_json(root/'settings.json', cfg)
     self_test()
     print('Synthetic checks passed', flush=True)
-    if args.task == 'audit':
-        from .audit import verify
+    if args.task in ('audit', 'eligibility'):
+        if args.task == 'eligibility':
+            from .eligibility import verify
+        else:
+            from .audit import verify
         verify(args, root, disk_guard)
         print('Allocated output bytes', disk_guard(root, args.reserve), flush=True)
         write_json(root.parent/'eden-result.json', dict(artifactId='foraging-'+job,
@@ -274,7 +277,7 @@ def run(args):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('task', choices=[*TASKS, 'audit'])
+    parser.add_argument('task', choices=[*TASKS, 'audit', 'eligibility'])
     parser.add_argument('--jobs', nargs='*')
     parser.add_argument('--deadline', required=True)
     parser.add_argument('--reserve', type=int, default=10*1024**3)
