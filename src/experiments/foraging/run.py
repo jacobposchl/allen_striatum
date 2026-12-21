@@ -192,9 +192,12 @@ def run(args):
     write_json(root/'settings.json', cfg)
     self_test()
     print('Synthetic checks passed', flush=True)
-    if args.task in ('audit', 'eligibility', 'corroborate', 'report_figures', 'trial_clock'):
+    if args.task in ('audit', 'eligibility', 'corroborate', 'report_figures', 'trial_clock',
+                     'prospective'):
         if args.task == 'trial_clock':
             from .trial_clock import verify
+        elif args.task == 'prospective':
+            from .prospective import verify
         elif args.task == 'eligibility':
             from .eligibility import verify
         elif args.task == 'corroborate':
@@ -289,7 +292,7 @@ def run(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('task', choices=[*TASKS, 'audit', 'eligibility', 'corroborate', 'report_figures',
-                                         'trial_clock'])
+                                         'trial_clock', 'prospective'])
     parser.add_argument('--jobs', nargs='*')
     parser.add_argument('--deadline', required=True)
     parser.add_argument('--reserve', type=int, default=10*1024**3)
