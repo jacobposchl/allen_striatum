@@ -20,12 +20,13 @@ from src.data.recording import Recording
 from src.data.unit_filters import load_unit_filters
 from . import timing, history, consumption, cue, latency, transitions, stopping, cue_pairs
 from . import preference, pause, isolated, gradient, cue_clock, overlap, scaling, vigor
-from . import preparation
+from . import preparation, regional
 from .checks import check_reference, self_test
 from .contrasts import Contrasts
 from .observations import Session
 
 TASKS = {
+    'regional': (regional, 'ACB', 'signed_hz', ['base', 'strict', 'first50', 'second50', 'base_lick']),
     'preparation': (preparation, 'ACB', 'signed_hz',
                     ['earlier', 'same', 'same_pre', 'same_post', 'same_change']),
     'scaling': (scaling, 'ACB', 'signed_hz', ['partial', 'antecedent', 'trimmed', 'cp_partial', 'paired_delta']),
@@ -111,7 +112,8 @@ def plot_mice(table, group, metric, names, root):
                   cp_partial='CP adjusted', paired_delta='ACB − CP', fast='Fast − miss',
                   slow='Slow − miss', fast_minus_slow='Fast − slow', response_only='Choices only',
                   earlier='Earlier change', same='Pre-cue change', same_pre='Pre-cue rate',
-                  same_post='After cue', same_change='Cue change')
+                  same_post='After cue', same_change='Cue change', base='Fast − slow',
+                  strict='Matched history', first50='0–50 ms', second50='50–100 ms', base_lick='Before lick')
     if selected.empty:
         return
     animals = sorted(table.mouse.unique())
@@ -130,7 +132,8 @@ def plot_mice(table, group, metric, names, root):
     ax.set_ylabel({'signed_hz': 'Rate contrast (Hz)', 'product_hz2': 'Split product (Hz²)',
                    'lag_gain': 'Held-out correlation gain'}[metric])
     ax.set_title({'CP': 'Caudoputamen', 'ACB': 'Nucleus accumbens', 'all': 'CP and ACB',
-                  'ACB_difference': 'Nucleus accumbens · suppressed minus activated'}[group],
+                  'ACB_difference': 'Nucleus accumbens · suppressed minus activated',
+                  'ACB_minus_CP': 'Nucleus accumbens minus caudoputamen'}[group],
                  loc='left', fontsize=11)
     ax.set_axisbelow(True)
     ax.yaxis.grid(color='#d6dfe5', lw=.6)
@@ -224,7 +227,7 @@ def run(args):
         frame = tables[key]
         print(frame[(frame.group == group) & (frame.metric == metric) & frame.test.isin(snapshot)]
               .to_csv(index=False, float_format='%.6g'), flush=True)
-    plot_group = 'ACB_difference' if args.task == 'pause' else group
+    plot_group = {'pause': 'ACB_difference', 'regional': 'ACB_minus_CP'}.get(args.task, group)
     plot_mice(tables['mice'], plot_group, metric, snapshot, root)
     print('Allocated output bytes', disk_guard(root, args.reserve), flush=True)
     write_json(root.parent/'eden-result.json', dict(artifactId='foraging-'+job,
