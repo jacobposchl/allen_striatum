@@ -22,11 +22,13 @@ from . import timing, history, consumption, cue, latency, transitions, stopping,
 from . import preference, pause, isolated, gradient, cue_clock, overlap, scaling, vigor
 from . import preparation, regional, transfer, anchors, laterality, movement
 from . import alignment
+from . import behavior
 from .checks import check_reference, self_test
 from .contrasts import Contrasts
 from .observations import Session
 
 TASKS = {
+    'behavior': (behavior, None, None, []),
     'alignment': (alignment, 'ACB', alignment.METRIC,
                   ['clock', 'pre_clock', 'post_clock', 'swap_clock']),
     'movement': (movement, 'ACB', 'signed_hz', ['base', 'motor', 'pretrend', 'boundary', 'later_change']),
@@ -216,10 +218,17 @@ def run(args):
     units, trials = pd.concat(units), pd.concat(trials)
     write_json(root/'sources.json', metadata)
     units.to_csv(root/'units.csv', mode='x', index=False)
-    trials.to_csv(root/'trials.csv', mode='x', index=False, float_format='%.9g')
+    precision = '%.17g' if args.task == 'behavior' else '%.9g'
+    trials.to_csv(root/'trials.csv', mode='x', index=False, float_format=precision)
     check_cohort(units, trials)
     write_json(root/'reference_sha256.json', check_reference(units, metadata))
     print('Cohort and source checks passed', flush=True)
+    if args.task == 'behavior':
+        behavior.describe(trials.reset_index(drop=True), root, args)
+        print('Allocated output bytes', disk_guard(root, args.reserve), flush=True)
+        write_json(root.parent/'eden-result.json', dict(artifactId='foraging-'+job,
+                                                       resolvedConfig='output/foraging/settings.json'))
+        return
     if not tests.units:
         pd.DataFrame(tests.audit).to_csv(root/'eligibility.csv', mode='x', index=False)
         raise ValueError('No supported contrast. Inspect trial audit.')
