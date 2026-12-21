@@ -37,8 +37,7 @@ def subsets(s, tests):
         matched_sua=int((a & keep & v).sum()), left=int(s.ipsi == 0))]))
 
 
-def run(s, tests):
-    subsets(s, tests)
+def eligible(s):
     t = s.t
     t['foreperiod'] = t.cue-t.start_time
     keep = (t.valid & t.prior_response & t.responded & t.rt.ge(.1) & t.foreperiod.ge(1.) &
@@ -47,17 +46,28 @@ def run(s, tests):
     if s.speed is not None:
         keep &= t.precue_speed.notna()
         features.append(np.log1p(t.precue_speed))
-    x = np.column_stack(features)
+    return keep, np.column_stack(features)
+
+
+def match(s, tests, keep, x, name, lower, split):
+    t = s.t
+    edges = []
+    for i in np.flatnonzero(keep & t.rt.ge(lower) & t.rt.lt(split)):
+        available = keep & t.rt.ge(split) & t.side.eq(t.side.iloc[i]) & (tests.b == tests.b[i])
+        if name == 'strict':
+            available &= (t.prior_reward.eq(t.prior_reward.iloc[i]) &
+                          t.foreperiod.sub(t.foreperiod.iloc[i]).abs().le(1.))
+        for j in np.flatnonzero(available):
+            edges.append((np.linalg.norm(x[i]-x[j]), i, j, t.cue.iloc[i], t.cue.iloc[j]))
+    return paired(s, tests, name, edges)
+
+
+def run(s, tests):
+    subsets(s, tests)
+    t = s.t
+    keep, x = eligible(s)
     for name, lower, split in [('base', .1, .2), ('strict', .1, .2), ('later', .15, .2), ('remote', .2, .3)]:
-        edges = []
-        for i in np.flatnonzero(keep & t.rt.ge(lower) & t.rt.lt(split)):
-            available = keep & t.rt.ge(split) & t.side.eq(t.side.iloc[i]) & (tests.b == tests.b[i])
-            if name == 'strict':
-                available &= (t.prior_reward.eq(t.prior_reward.iloc[i]) &
-                              t.foreperiod.sub(t.foreperiod.iloc[i]).abs().le(1.))
-            for j in np.flatnonzero(available):
-                edges.append((np.linalg.norm(x[i]-x[j]), i, j, t.cue.iloc[i], t.cue.iloc[j]))
-        ok, event, diff, hz = paired(s, tests, name, edges)
+        ok, event, diff, hz = match(s, tests, keep, x, name, lower, split)
         if ok.any():
             tests.balance[-1].update(foreperiod=diff(t.foreperiod.to_numpy())[ok].mean(),
                                      abs_gap=abs(diff(t.foreperiod.to_numpy())[ok]).mean(),

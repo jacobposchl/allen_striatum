@@ -20,12 +20,14 @@ from src.data.recording import Recording
 from src.data.unit_filters import load_unit_filters
 from . import timing, history, consumption, cue, latency, transitions, stopping, cue_pairs
 from . import preference, pause, isolated, gradient, cue_clock, overlap, scaling, vigor
-from . import preparation, regional
+from . import preparation, regional, transfer
 from .checks import check_reference, self_test
 from .contrasts import Contrasts
 from .observations import Session
 
 TASKS = {
+    'transfer': (transfer, 'ACB', 'signed_hz',
+                 ['observed', 'predicted', 'residual', 'sham', 'reversed_shape']),
     'regional': (regional, 'ACB', 'signed_hz', ['base', 'strict', 'first50', 'second50', 'base_lick']),
     'preparation': (preparation, 'ACB', 'signed_hz',
                     ['earlier', 'same', 'same_pre', 'same_post', 'same_change']),
@@ -113,7 +115,9 @@ def plot_mice(table, group, metric, names, root):
                   slow='Slow − miss', fast_minus_slow='Fast − slow', response_only='Choices only',
                   earlier='Earlier change', same='Pre-cue change', same_pre='Pre-cue rate',
                   same_post='After cue', same_change='Cue change', base='Fast − slow',
-                  strict='Matched history', first50='0–50 ms', second50='50–100 ms', base_lick='Before lick')
+                  strict='Matched history', first50='0–50 ms', second50='50–100 ms', base_lick='Before lick',
+                  observed='Observed', predicted='Predicted', residual='Remaining',
+                  sham='Earlier template', reversed_shape='Reversed')
     if selected.empty:
         return
     animals = sorted(table.mouse.unique())
@@ -227,7 +231,8 @@ def run(args):
         frame = tables[key]
         print(frame[(frame.group == group) & (frame.metric == metric) & frame.test.isin(snapshot)]
               .to_csv(index=False, float_format='%.6g'), flush=True)
-    plot_group = {'pause': 'ACB_difference', 'regional': 'ACB_minus_CP'}.get(args.task, group)
+    plot_group = {'pause': 'ACB_difference', 'regional': 'ACB_minus_CP',
+                  'transfer': 'ACB_minus_CP'}.get(args.task, group)
     plot_mice(tables['mice'], plot_group, metric, snapshot, root)
     print('Allocated output bytes', disk_guard(root, args.reserve), flush=True)
     write_json(root.parent/'eden-result.json', dict(artifactId='foraging-'+job,
