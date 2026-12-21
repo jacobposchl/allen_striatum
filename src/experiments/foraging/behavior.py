@@ -87,13 +87,15 @@ def reconcile(t, root):
 def summary(g):
     return dict(n=len(g), choices=g.responded.sum(), wins=g.won.sum(), omissions=g.omission.sum(),
                 misses=g.miss.sum(), miss_pct=100*g.miss.mean(), rt_n=g.reg_rt.count(),
-                median_ms=1000*g.reg_rt.median(), win_pct=100*g.rewarded[g.responded].mean(),
+                median_ms=1000*g.reg_rt.median() if g.reg_rt.count() else np.nan,
+                win_pct=100*g.rewarded[g.responded].mean(),
                 left_pct=100*g.side[g.responded].eq(0).mean(), auto=g.auto.sum(),
                 pre_hz=g.pre_count.sum()/g.pre_sec.sum(), post_hz=g.post_count.sum()/g.post_sec.sum(),
                 pre_sec=g.pre_sec.sum(), post_sec=g.post_sec.sum(), miss_before=g.miss_before.sum(),
                 miss_in=g.miss_in.sum(), miss_after=g.miss_after.sum(),
                 miss_contacts=(g.miss & g.trial_licks.gt(0)).sum(), delay=g.delay.median(),
-                foreperiod=g.foreperiod.median(), valid=g.valid.sum(), span=g.span.iloc[0],
+                foreperiod=g.foreperiod.median(), valid=g.valid.sum(),
+                span=g.span.iloc[0] if g.session.nunique()==1 else np.nan,
                 paired_rt=g.rt_gap.count(), max_err_ms=1000*g.rt_gap.max())
 
 
@@ -154,38 +156,65 @@ def schedule_match(g):
     return supported
 
 
-def figure(root, t, blocks):
+def figure(root, t, blocks, output='time_course.png'):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     from matplotlib import font_manager
+    from matplotlib.lines import Line2D
     from PIL import Image
 
     plt.rcParams.update({'font.family': 'Segoe UI' if 'Segoe UI' in {
         f.name for f in font_manager.fontManager.ttflist} else 'DejaVu Sans',
-        'font.size': 9, 'axes.spines.top': False, 'axes.spines.right': False})
+        'font.size': 10, 'axes.spines.top': False, 'axes.spines.right': False,
+        'text.color':'#223648','axes.edgecolor':'#46596a','axes.labelcolor':'#223648',
+        'xtick.color':'#46596a','ytick.color':'#46596a','grid.color':'#d6dfe5'})
     fig, axes = plt.subplots(11, 5, figsize=(15, 13), layout='constrained', sharex=True, sharey='col')
     fields = ['median_ms', 'miss_pct', 'post_hz', 'win_pct']
-    titles = ['Programmed L / R', 'Latency (ms)', 'Misses (%)', '0–1 s licks/s', 'Reward / choices (%)']
+    titles = ['Reward probability', 'Median latency (ms)', 'Misses (%)', '0–1 s licks/s', 'Reward / choices (%)']
+    limits = [None, (-15, np.ceil(blocks.median_ms.max()/50)*50+15), (-4,104),
+              (-.3, np.ceil(blocks.post_hz.max())+.3), (-4,104)]
+    handles = [Line2D([],[],color='#684893',label='Left schedule'),
+               Line2D([],[],color='#ae541c',ls='--',label='Right schedule'),
+               Line2D([],[],color='#46596a',marker='|',ls='',label='Schedule change'),
+               Line2D([],[],color='#166c78',marker='.',label='Five-minute bin'),
+               Line2D([],[],color='#ae541c',marker='x',ls='',label='No choice')]
+    fig.legend(handles=handles,loc='outside upper center',ncol=5,frameon=False)
+    ranges = []
     for i, (session, g) in enumerate(t.groupby('session')):
         b = blocks[blocks.session == session]
-        axes[i, 0].set_ylabel(g.day.iloc[0].replace(' · ', '\n'), rotation=0, ha='right', va='center')
+        axes[i, 0].set_ylabel(g.day.iloc[0].replace(' · ', '\n')+f'\nn = {len(g)}', rotation=0, ha='right', va='center')
         for col, ax in enumerate(axes[i]):
             if i == 0:
                 ax.set_title(titles[col], loc='left')
             if i == 10:
                 ax.set_xlabel('Elapsed minutes')
-            for x in g.loc[g.run.diff().eq(1), 'minutes']:
-                ax.axvline(x, lw=.5, color='#c5cfd5', zorder=0)
+            ax.grid(axis='y',lw=.55)
+            ax.set_axisbelow(True)
+            changes = g.loc[g.run.diff().eq(1), 'minutes']
+            ax.plot(changes, [.98]*len(changes), '|', color='#46596a', markersize=4,
+                    transform=ax.get_xaxis_transform(), clip_on=False)
             if col == 0:
-                ax.step(g.minutes, g.pL, where='post', color='#66439c', lw=1.4)
+                ax.step(g.minutes, g.pL, where='post', color='#684893', lw=1.4)
                 ax.step(g.minutes, g.pR, where='post', color='#ae541c', ls='--', lw=1.4)
                 ax.set_ylim(-.03, 1.03)
             else:
-                ax.plot(b.minute, b[fields[col-1]], '.-', color='#166c78', lw=1.2)
-                ax.set_ylim(bottom=0)
-            ax.set_xlim(0, t.span.max()+.1)
-    path = root/'time_course.png'
+                series = b[fields[col-1]]
+                line, = ax.plot(b.minute, series, '.-', color='#166c78', lw=1.2)
+                ax.set_ylim(*limits[col])
+                missing = b[series.isna()]
+                if len(missing):
+                    assert missing.choices.eq(0).all()
+                    ax.plot(missing.minute, [.5]*len(missing),'x', color='#ae541c',
+                            transform=ax.get_xaxis_transform())
+                ranges.append((ax, line))
+            ax.set_xlim(-1, t.span.max()+1.5)
+    fig.canvas.draw()
+    for ax, line in ranges:
+        points = line.get_xydata()
+        xy = ax.transData.transform(points[np.isfinite(points).all(axis=1)])
+        assert all(ax.bbox.contains(*point) for point in xy)
+    path = root/output
     with path.open('xb') as stream:
         fig.savefig(stream, format='png', dpi=160)
     plt.close(fig)
