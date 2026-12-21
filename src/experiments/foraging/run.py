@@ -20,12 +20,14 @@ from src.data.recording import Recording
 from src.data.unit_filters import load_unit_filters
 from . import timing, history, consumption, cue, latency, transitions, stopping, cue_pairs
 from . import preference, pause, isolated, gradient, cue_clock, overlap, scaling, vigor
-from . import preparation, regional, transfer
+from . import preparation, regional, transfer, anchors
 from .checks import check_reference, self_test
 from .contrasts import Contrasts
 from .observations import Session
 
 TASKS = {
+    'anchors': (anchors, 'all', 'signed_hz',
+                ['left_omission', 'left_reward', 'right_omission', 'right_reward']),
     'transfer': (transfer, 'ACB', 'signed_hz',
                  ['observed', 'predicted', 'residual', 'sham', 'reversed_shape']),
     'regional': (regional, 'ACB', 'signed_hz', ['base', 'strict', 'first50', 'second50', 'base_lick']),
@@ -117,7 +119,9 @@ def plot_mice(table, group, metric, names, root):
                   same_post='After cue', same_change='Cue change', base='Fast − slow',
                   strict='Matched history', first50='0–50 ms', second50='50–100 ms', base_lick='Before lick',
                   observed='Observed', predicted='Predicted', residual='Remaining',
-                  sham='Earlier template', reversed_shape='Reversed')
+                  sham='Earlier template', reversed_shape='Reversed', left_omission='Left · omitted',
+                  left_reward='Left · rewarded', right_omission='Right · omitted',
+                  right_reward='Right · rewarded')
     if selected.empty:
         return
     animals = sorted(table.mouse.unique())
@@ -182,6 +186,8 @@ def run(args):
     tests = Contrasts(args.seed, args.block, args.repeats)
     tests.balance = []
     tests.extra = {}
+    if hasattr(module, 'setup'):
+        module.setup(tests, args.jobs)
     metadata, units, trials = [], [], []
     files = sorted(ACTIVE_H5_ROOT.glob('*.h5'))
     if len(files) != 11:
