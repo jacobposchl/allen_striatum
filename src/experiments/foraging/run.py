@@ -20,11 +20,14 @@ from src.data.recording import Recording
 from src.data.unit_filters import load_unit_filters
 from . import timing, history, consumption, cue, latency, transitions, stopping, cue_pairs
 from . import preference, pause, isolated, gradient, cue_clock, overlap, scaling, vigor
+from . import preparation
 from .checks import check_reference, self_test
 from .contrasts import Contrasts
 from .observations import Session
 
 TASKS = {
+    'preparation': (preparation, 'ACB', 'signed_hz',
+                    ['earlier', 'same', 'same_pre', 'same_post', 'same_change']),
     'scaling': (scaling, 'ACB', 'signed_hz', ['partial', 'antecedent', 'trimmed', 'cp_partial', 'paired_delta']),
     'vigor': (vigor, 'ACB', 'signed_hz', ['fast', 'slow', 'fast_minus_slow', 'response_only']),
     'overlap': (overlap, 'CP', 'signed_hz', ['local', 'latency', 'reward', 'previous_window', 'positive']),
@@ -106,7 +109,9 @@ def plot_mice(table, group, metric, names, root):
                   clock_dip='Pre-cue dip', clock_absolute='Absolute rate', long_0='Longer silence',
                   partial='Rate adjusted', antecedent='Earlier change', trimmed='Lower 80%',
                   cp_partial='CP adjusted', paired_delta='ACB − CP', fast='Fast − miss',
-                  slow='Slow − miss', fast_minus_slow='Fast − slow', response_only='Choices only')
+                  slow='Slow − miss', fast_minus_slow='Fast − slow', response_only='Choices only',
+                  earlier='Earlier change', same='Pre-cue change', same_pre='Pre-cue rate',
+                  same_post='After cue', same_change='Cue change')
     if selected.empty:
         return
     animals = sorted(table.mouse.unique())
