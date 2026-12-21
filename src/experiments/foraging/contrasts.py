@@ -149,7 +149,7 @@ class Contrasts:
             animals = {m: aggregate(vals) for m, vals in samples.items()}
             avg = aggregate(list(animals.values()))
             obs = np.array([x[0] for x in animals.values()])
-            two = metric == 'signed_hz' or group == 'ACB_minus_CP'
+            two = metric.startswith('signed_') or group == 'ACB_minus_CP'
             for m, v in animals.items():
                 mice.append(dict(test=name, group=group, metric=metric, mouse=m, effect=v[0],
                                  sessions=len(samples[m]), block_p=evaluate(v, two)))

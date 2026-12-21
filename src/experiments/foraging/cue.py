@@ -30,6 +30,8 @@ def run(s, tests):
     y = event-pre
     target = t.responded.to_numpy(float)
     tests.test('engagement', y, local, target, design, purge=5)
+    indicators = [blocks.eq(b) for b in both[1:]]
+    tests.test('within_block', y, local, target, design+indicators, purge=5)
     tests.test('raw', y, local, target)
     tests.test('baseline', pre, local, target, design, purge=5)
     tests.test('cue_rate', event, local, target, design, purge=5)
@@ -38,5 +40,5 @@ def run(s, tests):
     tests.test('no_extra_licks', y, local & (t.responded | t.trial_licks.eq(0)), target, design, purge=5)
     tests.test('broader', y, keep, target, design, purge=5)
     quiet = contacts(s.licks, t.cue-.5, t.cue+.2) == 0
-    tests.test('quiet', y, local & quiet, target, design, purge=5)
+    tests.test('quiet', y, local & quiet & s.support(t.cue-.5, t.cue+.2), target, design, purge=5)
     tests.test('latency', y, keep & t.responded, t.rt.le(.3).astype(float), design+[t.ipsi], purge=5)

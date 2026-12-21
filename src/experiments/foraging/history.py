@@ -30,6 +30,16 @@ def run(s, tests):
     y = s.hz(t.cue, -.5, 0.)
     base = history + movement
     tests.test('prior', y, keep, target, [side]+base, purge=2, pair_sides=side)
+    # Block fixed effects remove slow drifts in both rates and side bias.
+    prior_blocks = pd.get_dummies(t.stored_trial_index // tests.block, dtype=float)
+    local = prior_blocks.loc[keep].sum() > 0
+    fixed = [prior_blocks[col] for col in prior_blocks.columns[local][1:]]
+    tests.test('within_block', y, keep, target, [side]+base+fixed, purge=2)
+    # A previous-side effect after a switch can otherwise reflect a distinctive
+    # rewarded or unusually long bout, lingering consumption or lateral posture.
+    tests.test('bout_adjusted', y, keep & t.prior_quiet.gt(.5), target,
+               [side]+base+[np.log1p(t.prior_bout), np.log1p(t.prior_quiet.clip(lower=0)),
+                            np.log1p(t.rt), t.ipsi*t.prior_reward], purge=2)
     tests.test('no_upcoming', y, keep, target, base, purge=2)
     tests.test('upcoming', y, keep, side, [target]+base, purge=2)
     tests.test('physical_left', y, keep, target if s.ipsi == 0 else 1.-target, [side]+base, purge=2)
